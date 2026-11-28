@@ -13,9 +13,10 @@ import { RolesComponent } from './roles/roles.component';
 import { LicensesComponent } from './licenses/licenses.component';
 import { ParamsComponent } from './params/params.component';
 import { KeycloakUsersComponent } from './keycloak-users/keycloak-users.component';
+import { UserRoleMappingComponent } from './user-role-mapping/user-role-mapping.component';
 
 @Component({
-    imports: [RouterModule, TranslateModule, FormsModule, MatIconModule, MatTabsModule, RightsComponent, RolesComponent, LicensesComponent, ParamsComponent, KeycloakUsersComponent],
+    imports: [RouterModule, TranslateModule, FormsModule, MatIconModule, MatTabsModule, RightsComponent, RolesComponent, LicensesComponent, ParamsComponent, KeycloakUsersComponent, UserRoleMappingComponent],
     selector: 'app-access',
     templateUrl: './access.component.html',
     styleUrls: ['./access.component.scss']
@@ -31,12 +32,18 @@ export class AccessComponent implements OnInit {
 
   ngOnInit() {
     //this.view = this.local.getStringProperty('access.view');
-    this.view = this.router.url.replace('/access/', '');
+    const routeView = this.router.url.replace('/access/', '');
+    const queryView = this.router.parseUrl(this.router.url).queryParams['tab'];
+    this.view = queryView === 'user-role-mapping' ? queryView : routeView;
   }
 
   changeView(view: string) {
     this.view = view;
     this.local.setStringProperty('access.view', view);
+    if (view === 'user-role-mapping') {
+      this.router.navigate(['/access/users'], { queryParams: { tab: view } });
+      return;
+    }
     this.router.navigate(['/access/', view]);
   }
 }

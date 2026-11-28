@@ -1,10 +1,16 @@
-<div class="app-fxLayout app-row app-center-v app-mb-4">
-  <mat-form-field appearance="outline" class="app-fxFlex app-mr-2">
+<div class="app-fxLayout app-row app-center-v app-gap-2 app-mb-4 user-search-controls">
+  <mat-form-field appearance="outline" class="app-fxFlex user-search-field">
     <mat-label>{{ 'sites.access.users.search' | translate }}</mat-label>
     <input matInput [(ngModel)]="search" (keyup.enter)="onSearch()">
-    <mat-hint><mat-icon inline class="material-icons-outlined">info</mat-icon> {{ 'sites.access.users.searchHint' | translate }}</mat-hint>
   </mat-form-field>
-  <button matButton="filled" color="primary" (click)="onSearch()">{{ 'sites.access.users.searchButton' | translate }}</button>
+  <button matButton="filled" color="primary" (click)="onSearch()" [disabled]="isSearchDisabled || state === 'loading'">{{ 'sites.access.users.searchButton' | translate }}</button>
+  <mat-checkbox [(ngModel)]="recentLoginOnly" name="recentLoginOnly" (change)="onRecentLoginToggle()" [disabled]="state === 'loading'">
+    {{ 'sites.access.users.recentLoginOnly' | translate }}
+  </mat-checkbox>
+  <mat-form-field appearance="outline" class="user-recent-login-minutes">
+    <mat-label>{{ 'sites.access.users.minutes' | translate }}</mat-label>
+    <input matInput type="number" min="1" step="1" [(ngModel)]="lastLoginWithinMinutes" name="lastLoginWithinMinutes" [disabled]="!recentLoginOnly || state === 'loading'" (keyup.enter)="onSearch()">
+  </mat-form-field>
 </div>
 
 @if (state == 'loading') {
@@ -23,51 +29,161 @@
 @if (users.length == 0) {
 <p>{{ 'sites.access.users.empty' | translate }}</p>
 } @else {
-<table mat-table [dataSource]="users" class="app-w-100">
+<div class="app-table-wrapper app-view-border app-maxh-100 app-oa-y">
+<table mat-table [dataSource]="tableRows" class="app-w-100" multiTemplateDataRows>
   <ng-container matColumnDef="username">
     <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.users.username' | translate }}</th>
-    <td mat-cell *matCellDef="let u">{{ u.username }}</td>
+    <td mat-cell *matCellDef="let row">
+      <button mat-button type="button" class="user-detail-toggle" (click)="toggleUser(row.user)" [attr.aria-expanded]="expandedUser === row.user">
+        <mat-icon>{{ expandedUser === row.user ? 'expand_less' : 'expand_more' }}</mat-icon>{{ row.user.username }}
+      </button>
+    </td>
   </ng-container>
   <ng-container matColumnDef="name">
     <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.users.name' | translate }}</th>
-    <td mat-cell *matCellDef="let u">{{ u.firstName }} {{ u.lastName }}</td>
+    <td mat-cell *matCellDef="let row">{{ row.user.firstName }} {{ row.user.lastName }}</td>
   </ng-container>
   <ng-container matColumnDef="email">
     <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.users.email' | translate }}</th>
-    <td mat-cell *matCellDef="let u">{{ u.email }}</td>
+    <td mat-cell *matCellDef="let row">{{ row.user.email }}</td>
   </ng-container>
   <ng-container matColumnDef="enabled">
     <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.users.enabled' | translate }}</th>
-    <td mat-cell *matCellDef="let u"><mat-icon>{{ u.enabled ? 'check' : 'block' }}</mat-icon></td>
+    <td mat-cell *matCellDef="let row"><mat-icon>{{ row.user.enabled ? 'check' : 'block' }}</mat-icon></td>
   </ng-container>
   <ng-container matColumnDef="created">
     <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.users.created' | translate }}</th>
-    <td mat-cell *matCellDef="let u">{{ u.createdTimestamp | date:'d. M. yyyy' }}</td>
+    <td mat-cell *matCellDef="let row">{{ row.user.createdTimestamp | date:'d. M. yyyy' }}</td>
   </ng-container>
-  <ng-container matColumnDef="lastLogin">
-    <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.users.lastLogin' | translate }}</th>
-    <td mat-cell *matCellDef="let u">{{ u.lastLogin | date:'d. M. yyyy H:mm' }}</td>
+  <ng-container matColumnDef="userDetails">
+    <td mat-cell *matCellDef="let row" [attr.colspan]="columns.length">
+      @if (expandedUser === row.user && detailState === 'loading') {
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+        <p>{{ 'sites.access.users.loadingDetails' | translate }}</p>
+      } @else if (expandedUser === row.user && detailState === 'error') {
+        <p class="app-color-warn">{{ 'sites.access.users.detailError' | translate }}</p>
+      } @else if (expandedUser === row.user && expandedDetails) {
+        <div class="user-details">
+          <section class="user-detail-section user-detail-summary">
+            <h3>{{ 'sites.access.users.details' | translate }}</h3>
+            <dl class="user-detail-fields">
+              <div class="user-detail-field user-detail-id"><dt>{{ 'sites.access.users.id' | translate }}</dt><dd>{{ expandedDetails.id }}</dd></div>
+              <div class="user-detail-field"><dt>{{ 'sites.access.users.username' | translate }}</dt><dd>{{ expandedDetails.username }}</dd></div>
+              @if (expandedDetails.firstName || expandedDetails.lastName) {
+                <div class="user-detail-field"><dt>{{ 'sites.access.users.name' | translate }}</dt><dd>{{ expandedDetails.firstName }} {{ expandedDetails.lastName }}</dd></div>
+              }
+              @if (expandedDetails.email) {
+                <div class="user-detail-field"><dt>{{ 'sites.access.users.email' | translate }}</dt><dd>{{ expandedDetails.email }}</dd></div>
+              }
+              <div class="user-detail-field"><dt>{{ 'sites.access.users.enabled' | translate }}</dt><dd>{{ expandedDetails.enabled ? ('button.yes' | translate) : ('button.no' | translate) }}</dd></div>
+              <div class="user-detail-field"><dt>{{ 'sites.access.users.created' | translate }}</dt><dd>{{ expandedDetails.createdTimestamp | date:'d. M. yyyy H:mm' }}</dd></div>
+            </dl>
+          </section>
+          <section class="user-detail-section user-detail-login">
+            <h3>{{ 'sites.access.users.lastLoginDetails' | translate }}</h3>
+            @if (expandedDetails.lastEvent || getLastLoginTimestamp(expandedDetails) !== null) {
+              <dl class="user-detail-fields user-login-fields">
+                @if (getLastLoginTimestamp(expandedDetails) !== null) {
+                  <div class="user-detail-field user-last-login-field">
+                    <dt>{{ 'sites.access.users.lastLogin' | translate }}</dt>
+                    <dd>{{ getLastLoginTimestamp(expandedDetails) | date:'d. M. yyyy H:mm:ss' }}</dd>
+                  </div>
+                }
+                @if (expandedDetails.lastEvent?.ipAddress) {
+                  <div class="user-detail-field">
+                    <dt>{{ 'sites.access.users.ipAddress' | translate }}</dt>
+                    <dd class="user-ip-address-value">
+                      <span>{{ expandedDetails.lastEvent.ipAddress }}</span>
+                      <button mat-icon-button type="button" (click)="showIpLocation(expandedDetails.lastEvent.ipAddress)" [attr.aria-label]="'sites.access.users.showIpLocation' | translate" [matTooltip]="'sites.access.users.showIpLocation' | translate">
+                        <mat-icon>place</mat-icon>
+                      </button>
+                    </dd>
+                  </div>
+                }
+                @if (expandedDetails.lastEvent?.details?.token_id) {
+                  <div class="user-detail-field user-token-id-field">
+                    <dt>{{ 'sites.access.users.tokenId' | translate }}</dt>
+                    <dd><span class="user-token-id-value" [matTooltip]="expandedDetails.lastEvent.details.token_id">{{ expandedDetails.lastEvent.details.token_id }}</span></dd>
+                  </div>
+                }
+              </dl>
+            } @else {
+              <p>{{ 'sites.access.users.noLastLogin' | translate }}</p>
+            }
+          </section>
+          <section class="user-detail-section user-detail-roles-section">
+            <h3>{{ 'sites.access.users.roles' | translate }}</h3>
+            <div class="user-role-columns">
+              <div class="user-role-column">
+                <h4>{{ 'sites.access.users.realmRoles' | translate }}</h4>
+                @if (expandedDetails.realmRoles?.length) {
+                  <ul class="user-detail-tags">
+                    @for (role of expandedDetails.realmRoles; track role) { <li>{{ role }}</li> }
+                  </ul>
+                } @else {
+                  <p>{{ 'sites.access.users.noRoles' | translate }}</p>
+                }
+              </div>
+              <div class="user-role-divider" aria-hidden="true"></div>
+              <div class="user-role-column">
+                <h4>{{ 'sites.access.users.mappedRoles' | translate }}</h4>
+                @if (expandedDetails.mappedRoles?.length) {
+                  <ul class="user-detail-tags user-mapped-role-tags">
+                    @for (mappedRole of expandedDetails.mappedRoles; track mappedRole.role) {
+                      <li>
+                        <span class="user-mapped-role-name">{{ mappedRole.role }}</span>
+                        @if (mappedRole.ruleName) {
+                          <button mat-icon-button type="button" class="user-mapped-role-info" (click)="showMappedRoleRule(mappedRole.ruleName)" [attr.aria-label]="'sites.access.users.mappedRoleRuleTitle' | translate">
+                            <mat-icon>info_outline</mat-icon>
+                          </button>
+                        }
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p>{{ 'sites.access.users.noMappedRoles' | translate }}</p>
+                }
+              </div>
+            </div>
+          </section>
+          <section class="user-detail-section">
+            <h3>
+              {{ 'sites.access.users.licenses' | translate }}
+              <mat-icon inline class="material-icons-outlined" [matTooltip]="'sites.access.users.licensesInfo' | translate" [attr.aria-label]="'sites.access.users.licensesInfo' | translate">info</mat-icon>
+            </h3>
+            @if (expandedDetails.licenses?.length) {
+              <ul class="user-detail-tags user-license-tags">
+                @for (license of expandedDetails.licenses; track license) { <li>{{ license }}</li> }
+              </ul>
+            } @else {
+              <p>{{ 'sites.access.users.noLicenses' | translate }}</p>
+            }
+          </section>
+          <section class="user-detail-section user-detail-attributes-section">
+            <h3>{{ 'sites.access.users.attributes' | translate }}</h3>
+            @if (getAttributes(expandedDetails).length) {
+              <dl class="user-detail-attributes">
+                @for (attribute of getAttributes(expandedDetails); track attribute[0]) {
+                  <div class="user-attribute">
+                    <dt>{{ attribute[0] }}</dt>
+                    <dd>{{ formatAttribute(attribute[1]) }}</dd>
+                  </div>
+                }
+              </dl>
+            } @else {
+              <p>{{ 'sites.access.users.noAttributes' | translate }}</p>
+            }
+          </section>
+        </div>
+      }
+    </td>
   </ng-container>
-  <tr mat-header-row *matHeaderRowDef="columns"></tr>
-  <tr mat-row *matRowDef="let row; columns: columns"></tr>
+  <tr mat-header-row *matHeaderRowDef="columns; sticky: true"></tr>
+  <tr mat-row *matRowDef="let row; columns: columns; when: isUserRow"></tr>
+  <tr mat-row *matRowDef="let row; columns: ['userDetails']; when: isExpandedUserRow" class="user-detail-row"></tr>
 </table>
+<mat-paginator [length]="paginatorLength" [pageIndex]="first / pageSize" [pageSize]="pageSize" [pageSizeOptions]="pageSizes" (page)="onPageChanged($event)" [disabled]="isSearchDisabled" showFirstLastButtons></mat-paginator>
+</div>
 }
 
-<div class="app-fxLayout app-row app-center-v app-pt-4">
-  <mat-form-field appearance="outline" class="app-mr-2">
-    <mat-label>{{ 'sites.access.users.pageSize' | translate }}</mat-label>
-    <mat-select [(ngModel)]="pageSize" (selectionChange)="onPageSize()">
-      @for (size of pageSizes; track size) {
-      <mat-option [value]="size">{{ size }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
-  <span class="app-fxFlex">
-      @if (users.length > 0) {
-        {{ first + 1 }} – {{ first + users.length }}
-      }
-    </span>
-  <button mat-icon-button (click)="onPrev()" [disabled]="first == 0"><mat-icon>chevron_left</mat-icon></button>
-  <button mat-icon-button (click)="onNext()" [disabled]="!hasMore"><mat-icon>chevron_right</mat-icon></button>
-</div>
 }

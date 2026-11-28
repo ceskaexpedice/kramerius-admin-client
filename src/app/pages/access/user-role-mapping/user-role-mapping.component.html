@@ -1,0 +1,186 @@
+@if (state === 'loading') {
+  <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
+@if (state === 'error') {
+  <mat-card appearance="outlined" class="app-view-alert app-warn">
+    <mat-card-content><mat-icon>error</mat-icon>{{ errorMessage }}</mat-card-content>
+  </mat-card>
+}
+@if (state === 'ready') {
+  <div class="app-fxLayout app-column app-gap-4">
+    <div class="app-desc">{{ 'sites.access.userRoleMapping.description' | translate }}</div>
+    <div class="app-role-mapping-toolbar">
+      <button mat-icon-button type="button" (click)="showParametersHelp = !showParametersHelp" [attr.aria-expanded]="showParametersHelp" [attr.aria-label]="'sites.access.userRoleMapping.parametersHelpTitle' | translate" [matTooltip]="'sites.access.userRoleMapping.parametersHelpTitle' | translate">
+        <mat-icon>info_outline</mat-icon>
+      </button>
+      @if (dirty) {
+        <button matButton="filled" color="primary" (click)="save(true)" [disabled]="!canSave || state !== 'ready'">
+          {{ 'sites.access.userRoleMapping.save' | translate }}
+        </button>
+      }
+      <button matButton="outlined" (click)="addRule()" [disabled]="saving || hasExpandedRuleError">
+        <mat-icon>add</mat-icon>{{ 'sites.access.userRoleMapping.addRule' | translate }}
+      </button>
+    </div>
+    @if (showParametersHelp) {
+      <section class="app-role-mapping-help" [attr.aria-label]="'sites.access.userRoleMapping.parametersHelpTitle' | translate">
+        <strong>{{ 'sites.access.userRoleMapping.parametersHelpTitle' | translate }}</strong>
+        <ul>
+          <li>{{ 'sites.access.userRoleMapping.parametersHelpAll' | translate }}</li>
+          <li>{{ 'sites.access.userRoleMapping.parametersHelpAny' | translate }}</li>
+          <li>{{ 'sites.access.userRoleMapping.parametersHelpOperators' | translate }}</li>
+          <li>{{ 'sites.access.userRoleMapping.parametersHelpUsername' | translate }}</li>
+          <li>{{ 'sites.access.userRoleMapping.parametersHelpAttributes' | translate }}</li>
+        </ul>
+      </section>
+    }
+    <table mat-table [dataSource]="tableRows" multiTemplateDataRows class="app-role-mapping-table">
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.userRoleMapping.name' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.kind === 'rule') {
+            <button mat-button class="app-rule-expand" (click)="toggleRule(row.index)" [disabled]="!canToggleRule(row.index)" [attr.aria-expanded]="expandedRuleIndex === row.index">
+              <mat-icon>{{ expandedRuleIndex === row.index ? 'expand_more' : 'chevron_right' }}</mat-icon>
+              <span>{{ row.rule.name }}</span>
+            </button>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="enabled">
+        <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.userRoleMapping.enabled' | translate }}</th>
+        <td mat-cell *matCellDef="let row">
+          @if (row.kind === 'rule') {
+            <mat-checkbox [(ngModel)]="row.rule.enabled" (ngModelChange)="onRuleEnabledChange()" [disabled]="saving" [attr.aria-label]="row.rule.name"></mat-checkbox>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let row" class="app-text-right">
+          @if (row.kind === 'rule') {
+            <button mat-icon-button color="warn" (click)="removeRule(row.index)" [disabled]="saving" [matTooltip]="'sites.access.userRoleMapping.removeRule' | translate">
+              <mat-icon>delete</mat-icon>
+            </button>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="detail">
+        <td mat-cell *matCellDef="let row" [attr.colspan]="columns.length" class="app-rule-detail-cell">
+          @if (row.kind === 'detail') {
+            <div class="app-rule-detail" [class.app-json-editor-disabled]="saving">
+              <div class="app-rule-subtabs" role="tablist">
+                <button type="button" role="tab" [attr.aria-selected]="ruleTabIndex === 1" (click)="ruleTabIndex = 1">{{ 'sites.access.userRoleMapping.formTab' | translate }}</button>
+                <button type="button" role="tab" [attr.aria-selected]="ruleTabIndex === 0" (click)="ruleTabIndex = 0">{{ 'sites.access.userRoleMapping.jsonTab' | translate }}</button>
+              </div>
+              @if (ruleTabIndex === 0) {
+                  <div class="app-rule-tab-content">
+                    <div class="app-json-editor-field">
+                      <pre #highlight class="app-json-highlight" aria-hidden="true" [innerHTML]="highlightedValue"></pre>
+                      <textarea class="app-json-editor" [attr.aria-label]="'sites.access.userRoleMapping.ruleJson' | translate" [disabled]="saving" [ngModel]="ruleEditorText" (ngModelChange)="ruleEditorText = $event; validateRuleJson(row.index)" (keydown)="onJsonEditorKeydown($event, row.index)" (scroll)="onJsonEditorScroll($event, highlight)" rows="14" wrap="off" spellcheck="false"></textarea>
+                    </div>
+                    @if (jsonError) {
+                      <div class="app-color-warn">{{ 'sites.access.userRoleMapping.invalidJson' | translate:{ message: jsonError } }}</div>
+                    }
+                    @if (schemaError) {
+                      <div class="app-color-warn">{{ 'sites.access.userRoleMapping.invalidSchema' | translate }}</div>
+                    }
+                  </div>
+              }
+              @if (ruleTabIndex === 1) {
+                  <div class="app-rule-tab-content app-rule-form">
+                    <mat-form-field appearance="outline">
+                      <mat-label>{{ 'sites.access.userRoleMapping.name' | translate }}</mat-label>
+                      <input matInput [(ngModel)]="row.rule.name" (ngModelChange)="onFormRuleChange(row.index)" required>
+                    </mat-form-field>
+                    <mat-checkbox [(ngModel)]="row.rule.enabled" (ngModelChange)="onFormRuleChange(row.index)">
+                      {{ 'sites.access.userRoleMapping.active' | translate }}
+                    </mat-checkbox>
+
+                    <section class="app-rule-form-section">
+                      <div class="app-rule-form-heading">
+                        <h4>{{ 'sites.access.userRoleMapping.when' | translate }}</h4>
+                        <div class="app-logic-toggle" role="group" [attr.aria-label]="'sites.access.userRoleMapping.conditionLogic' | translate">
+                          <button type="button" [class.app-logic-toggle-active]="conditionLogic === 'all'" [attr.aria-pressed]="conditionLogic === 'all'" (click)="setConditionLogic(row.index, 'all')">ALL</button>
+                          <span>OR</span>
+                          <button type="button" [class.app-logic-toggle-active]="conditionLogic === 'any'" [attr.aria-pressed]="conditionLogic === 'any'" (click)="setConditionLogic(row.index, 'any')">ANY</button>
+                        </div>
+                        <button matButton="outlined" type="button" (click)="addCondition(row.index)"><mat-icon>add</mat-icon>{{ 'sites.access.userRoleMapping.addCondition' | translate }}</button>
+                      </div>
+                      @for (condition of formConditions; track $index; let conditionIndex = $index) {
+                        <div class="app-rule-condition-row">
+                          <mat-form-field appearance="outline">
+                            <mat-label>{{ 'sites.access.userRoleMapping.attribute' | translate }}</mat-label>
+                            <input matInput [(ngModel)]="condition.attribute" (ngModelChange)="onFormRuleChange(row.index)" required>
+                          </mat-form-field>
+                          <mat-form-field appearance="outline">
+                            <mat-label>{{ 'sites.access.userRoleMapping.operator' | translate }}</mat-label>
+                            <mat-select [(ngModel)]="condition.operator" (ngModelChange)="onFormRuleChange(row.index)">
+                              <mat-option value="equals">{{ 'sites.access.userRoleMapping.operatorEquals' | translate }}</mat-option>
+                              <mat-option value="matches">{{ 'sites.access.userRoleMapping.operatorMatches' | translate }}</mat-option>
+                            </mat-select>
+                          </mat-form-field>
+                          <mat-form-field appearance="outline">
+                            <mat-label>{{ 'sites.access.userRoleMapping.value' | translate }}</mat-label>
+                            <input matInput [(ngModel)]="condition.value" (ngModelChange)="onFormRuleChange(row.index)" required>
+                          </mat-form-field>
+                          <button mat-icon-button type="button" (click)="removeCondition(row.index, conditionIndex)" [matTooltip]="'sites.access.userRoleMapping.removeCondition' | translate"><mat-icon>delete</mat-icon></button>
+                        </div>
+                      }
+                    </section>
+
+                    <section class="app-rule-form-section">
+                      <h4>{{ 'sites.access.userRoleMapping.then' | translate }}</h4>
+                      <mat-form-field appearance="outline" class="app-role-select">
+                        <mat-label>{{ 'sites.access.userRoleMapping.krameriusRoles' | translate }}</mat-label>
+                        <mat-select [ngModel]="selectedKrameriusRoleNames" (ngModelChange)="onKrameriusRolesChange(row.index, $event)" multiple>
+                          @for (role of krameriusRoles; track role.id) { <mat-option [value]="role.name">{{ role.name }}</mat-option> }
+                        </mat-select>
+                        @if (krameriusRolesLoading) { <mat-hint>{{ 'sites.access.userRoleMapping.loadingRoles' | translate }}</mat-hint> }
+                      </mat-form-field>
+                      <div class="app-keycloak-role-entry">
+                        <mat-form-field appearance="outline">
+                          <mat-label>{{ 'sites.access.userRoleMapping.keycloakRole' | translate }}</mat-label>
+                          <input matInput [(ngModel)]="keycloakRoleInput" (keyup.enter)="addKeycloakRole(row.index)">
+                        </mat-form-field>
+                        <button matButton="outlined" type="button" (click)="addKeycloakRole(row.index)" [disabled]="!keycloakRoleInput.trim()"><mat-icon>add</mat-icon>{{ 'sites.access.userRoleMapping.addRole' | translate }}</button>
+                      </div>
+                      @if (enteredKeycloakRoleNames.length) {
+                        <ul class="app-selected-roles">
+                          @for (role of enteredKeycloakRoleNames; track role) {
+                            <li><span>{{ role }}</span><button mat-icon-button type="button" (click)="removeKeycloakRole(row.index, role)" [matTooltip]="'sites.access.userRoleMapping.removeRole' | translate"><mat-icon>close</mat-icon></button></li>
+                          }
+                        </ul>
+                      }
+                    </section>
+                    @if (schemaError) {
+                      <div class="app-color-warn">{{ 'sites.access.userRoleMapping.invalidSchema' | translate }}</div>
+                    }
+                  </div>
+              }
+              <div class="app-rule-detail-actions">
+                @if (saved) {
+                  <span class="app-color-success">{{ 'sites.access.userRoleMapping.saved' | translate }}</span>
+                }
+                <button matButton="filled" color="primary" (click)="save()" [disabled]="!canSave || state !== 'ready'">
+                  {{ 'sites.access.userRoleMapping.saveRule' | translate }}
+                </button>
+              </div>
+            </div>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns; when: isRuleRow" [class.app-rule-row-expanded]="expandedRuleIndex === row.index"></tr>
+      <tr mat-row *matRowDef="let row; columns: ['detail']; when: isDetailRow" class="app-rule-detail-row"></tr>
+    </table>
+    @if (mapping.rules.length === 0) {
+      <div class="app-empty-state">{{ 'sites.access.userRoleMapping.noRules' | translate }}</div>
+    }
+    @if (saved) {
+      <div class="app-color-success">{{ 'sites.access.userRoleMapping.saved' | translate }}</div>
+    }
+    @if (errorMessage) {
+      <div class="app-color-warn">{{ errorMessage }}</div>
+    }
+  </div>
+}

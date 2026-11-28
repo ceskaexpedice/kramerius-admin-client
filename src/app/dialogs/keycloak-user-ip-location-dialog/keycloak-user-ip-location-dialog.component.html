@@ -1,0 +1,23 @@
+<h2 mat-dialog-title>{{ 'sites.access.users.ipLocationTitle' | translate }}</h2>
+<mat-dialog-content class="mat-typography app-fxLayout app-column app-gap-2">
+  <div><strong>{{ 'sites.access.users.ipAddress' | translate }}:</strong> {{ data.ipAddress }}</div>
+  @if (state === 'loading') {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <p>{{ 'sites.access.users.ipLocationLoading' | translate }}</p>
+  } @else if (state === 'unavailable') {
+    <p>{{ 'sites.access.users.ipLocationPrivate' | translate }}</p>
+  } @else if (state === 'error') {
+    <p class="app-color-warn">{{ 'sites.access.users.ipLocationError' | translate }}</p>
+  } @else if (location) {
+    <p>{{ 'sites.access.users.ipLocationApproximate' | translate }}</p>
+    <div><strong>{{ 'sites.access.users.city' | translate }}:</strong> {{ location.city || '—' }}</div>
+    <div><strong>{{ 'sites.access.users.region' | translate }}:</strong> {{ location.region || '—' }}</div>
+    <div><strong>{{ 'sites.access.users.country' | translate }}:</strong> {{ location.country || '—' }}</div>
+    @if (mapUrl) {
+      <a [href]="mapUrl" target="_blank" rel="noopener noreferrer">{{ 'sites.access.users.openMap' | translate }}</a>
+    }
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton mat-dialog-close>{{ 'button.close' | translate }}</button>
+</mat-dialog-actions>

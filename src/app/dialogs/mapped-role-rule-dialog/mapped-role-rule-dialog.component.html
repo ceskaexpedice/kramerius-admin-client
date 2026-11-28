@@ -1,0 +1,17 @@
+<h2 mat-dialog-title>{{ 'sites.access.users.mappedRoleRuleTitle' | translate }}</h2>
+<mat-dialog-content class="mat-typography">
+  @if (state === 'loading') {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <p>{{ 'sites.access.users.mappedRoleRuleLoading' | translate }}</p>
+  } @else if (state === 'error') {
+    <p class="app-color-warn">{{ 'sites.access.users.mappedRoleRuleError' | translate }}</p>
+  } @else if (state === 'notFound') {
+    <p>{{ 'sites.access.users.mappedRoleRuleNotFound' | translate }}</p>
+  } @else {
+    <p>{{ 'sites.access.users.mappedRoleRuleDescription' | translate }} <strong>{{ data.ruleName }}</strong></p>
+    <pre class="mapped-role-rule-json">{{ ruleJson }}</pre>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton mat-dialog-close>{{ 'button.close' | translate }}</button>
+</mat-dialog-actions>

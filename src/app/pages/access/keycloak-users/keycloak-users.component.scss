@@ -1,0 +1,245 @@
+/* Added by AI; designer may adjust these user-page styles. */
+.user-search-controls {
+  flex-wrap: wrap;
+}
+
+.user-search-field {
+  min-width: 260px;
+}
+
+.user-recent-login-minutes {
+  width: 120px;
+}
+
+.user-detail-toggle {
+  padding-inline: 0;
+  text-align: left;
+}
+
+.user-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  padding: 16px;
+}
+
+.user-detail-section {
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--app-default-border-color);
+  border-radius: 6px;
+  background: var(--app-color-lightnes);
+}
+
+/* Added by AI; designer may adjust the expanded login-event section layout. */
+.user-detail-summary,
+.user-detail-attributes-section,
+.user-detail-login {
+  grid-column: 1 / -1;
+}
+
+.user-details h3,
+.user-details h4 {
+  margin: 0 0 8px;
+}
+
+.user-detail-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+  margin: 0;
+}
+
+.user-detail-field {
+  display: grid;
+  grid-template-columns: minmax(90px, 120px) minmax(0, 1fr);
+  gap: 8px;
+  min-width: 0;
+  align-items: center;
+}
+
+/* Added by AI; designer may adjust IP label and value alignment. */
+.user-ip-address-value {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.user-ip-address-value span {
+  line-height: 1.5;
+}
+
+/* Added by AI; designer may adjust the compact last-login row. */
+.user-login-fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.user-last-login-field {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+
+.user-last-login-field dt {
+  white-space: nowrap;
+}
+
+/* Added by AI; designer may adjust the truncated token-id treatment. */
+.user-token-id-field dd {
+  overflow: hidden;
+}
+
+.user-token-id-value {
+  display: block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-detail-field dt,
+.user-attribute dt {
+  font-weight: 600;
+}
+
+.user-detail-field dd,
+.user-attribute dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.user-detail-id {
+  grid-column: 1 / -1;
+}
+
+.user-detail-id dd {
+  white-space: nowrap;
+  overflow-x: auto;
+  font-family: monospace;
+}
+
+.user-detail-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.user-detail-tags li {
+  padding: 4px 10px;
+  border: 1px solid var(--app-color-primary);
+  border-radius: 999px;
+  color: var(--app-color-primary);
+  line-height: 1.4;
+}
+
+.user-license-tags li {
+  border-color: var(--app-default-border-color);
+  color: inherit;
+}
+
+/* Added by AI; designer may adjust the combined Keycloak and core roles panel. */
+.user-role-columns {
+  align-items: stretch;
+  display: grid;
+  gap: 20px;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+}
+
+.user-role-column {
+  min-width: 0;
+}
+
+.user-role-column h4 {
+  margin: 0 0 8px;
+}
+
+.user-role-divider {
+  background: var(--app-default-border-color);
+}
+
+.user-mapped-role-tags li {
+  align-items: center;
+  display: inline-flex;
+  gap: 6px;
+}
+
+.user-mapped-role-name {
+  font-weight: 600;
+}
+
+.user-mapped-role-info {
+  color: var(--mat-sys-on-surface-variant);
+  cursor: help;
+  height: 28px;
+  line-height: 28px;
+  min-height: 28px;
+  min-width: 28px;
+  padding: 0;
+  vertical-align: middle;
+  width: 28px;
+}
+
+.user-mapped-role-info mat-icon {
+  font-size: 18px;
+  height: 18px;
+  line-height: 18px;
+  width: 18px;
+}
+
+
+.user-detail-attributes {
+  margin: 0;
+}
+
+.user-attribute {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 12px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--app-default-border-color);
+}
+
+.user-attribute:last-child {
+  border-bottom: 0;
+}
+
+.user-details ul,
+.user-details p {
+  margin: 0 0 12px;
+}
+
+.user-detail-row {
+  height: auto;
+}
+
+@media (max-width: 700px) {
+  .user-details,
+  .user-detail-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .user-detail-summary,
+  .user-detail-attributes-section,
+  .user-detail-login,
+  .user-detail-id {
+    grid-column: auto;
+  }
+
+  .user-login-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .user-role-columns {
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .user-role-divider {
+    height: 1px;
+  }
+
+  .user-attribute {
+    grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
+  }
+}

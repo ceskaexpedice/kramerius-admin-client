@@ -533,12 +533,27 @@ export class AdminApiService {
     return this.delete(`/roles/${role.id}`);
   }
 
-  searchKeycloakUsers(search: string, first: number, max: number): Observable<any> {
+  searchKeycloakUsers(search: string, first: number, max: number, lastLoginWithinMinutes?: number): Observable<any> {
     const params: any = { first, max };
     if (search && search.trim()) {
       params.search = search.trim();
     }
+    if (lastLoginWithinMinutes !== undefined) {
+      params.lastLoginWithinMinutes = lastLoginWithinMinutes;
+    }
     return this.get('/keycloak/users/search', params);
+  }
+
+  getAuthMappingRules(): Observable<any> {
+    return this.get('/auth-mapping/rules');
+  }
+
+  setAuthMappingRules(mapping: any): Observable<any> {
+    return this.put('/auth-mapping/rules', mapping);
+  }
+
+  getKeycloakUser(userId: string): Observable<any> {
+    return this.get(`/keycloak/users/${encodeURIComponent(userId)}`);
   }
 
   getActions(pid: String): Observable<any> {
