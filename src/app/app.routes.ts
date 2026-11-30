@@ -25,6 +25,7 @@ import { CdkCollectionComponent } from './pages/cdk-collections/cdk-collection/c
 import { CdkCollectionsComponent } from './pages/cdk-collections/cdk-collections.component';
 import { MonitoringComponent } from './pages/monitoring/monitoring.component';
 import { AppSettings } from './services/app-settings';
+import { DonatorsComponent } from './pages/donators/donators.component';
 import { UsersComponent } from './pages/users/users.component';
 
 const clientSettingsEnabledGuard: CanActivateFn = () => {
@@ -47,6 +48,7 @@ export const routes: Routes = [
   { path: 'collections/edit/:id', component: CollectionComponent, canActivate: [AuthGuard] },
   { path: 'collections/content/:id', component: CollectionComponent, canActivate: [AuthGuard] },
   { path: 'collections/context/:id', component: CollectionComponent, canActivate: [AuthGuard] },
+  { path: 'donators', component: DonatorsComponent, canActivate: [AuthGuard] },
   { path: 'indexing', redirectTo: 'indexing/object' },
   { path: 'indexing/object', component: IndexingComponent, canActivate: [AuthGuard] },
   { path: 'indexing/model', component: IndexingComponent, canActivate: [AuthGuard] },
