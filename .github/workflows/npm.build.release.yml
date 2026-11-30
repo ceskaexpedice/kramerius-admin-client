@@ -12,6 +12,9 @@ jobs:
 # Create distribution and docker image
   build_zip_docker_image:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
 
     strategy:
       matrix:
@@ -37,29 +40,14 @@ jobs:
           
     - name: Build
       run: |
-        npm install
+        npm ci
         npm run build
-        # Create a copy of 'dist' directory in 'runner.temp'
-        cp -r ./dist ${{ runner.temp }}
-
-        # Create a copy of 'dist' directory in 'runner.temp'
-        # mkdir ./dist-zip
-        cp -r ./dist-zip ${{ runner.temp }}
-
-    - name: List files in runner.temp directory
-      run: |
-        ls -la ${{ runner.temp }}
     
     - uses: actions/upload-artifact@v4
       with:
         name: kramerius-admin
         path: dist-zip/kramerius-admin.zip
 
-
-    - name: List files in runner.temp directory
-      run: |
-        ls -la ${{ runner.temp }}
-    
     # Prepare release      
     - name: Create Release
       id: create_release
@@ -78,15 +66,15 @@ jobs:
     - name: Extract version from tag_name
       id: extract_version
       run: |
-        TAG_NAME="${{ inputs.tag_name }}"
+        TAG_NAME="${GITHUB_TAG_NAME}"
         if [[ $TAG_NAME == v* ]]; then
           VERSION_NO_V=${TAG_NAME:1}
         else
           VERSION_NO_V=$TAG_NAME
         fi
-        VERSION_WITH_V="v${VERSION_NO_V}"
-        echo "::set-output name=version_without_v::$VERSION_NO_V"
-        echo "::set-output name=version_with_v::$VERSION_WITH_V"
+        echo "version_without_v=$VERSION_NO_V" >> "$GITHUB_OUTPUT"
+      env:
+        GITHUB_TAG_NAME: ${{ inputs.tag_name }}
         
     
     # Upload release asset 
@@ -112,10 +100,18 @@ jobs:
         username: ${{secrets.DOCKERHUB_USERNAME}}
         password: ${{secrets.DOCKERHUB_TOKEN}}  
 
+    - name: Login to GitHub Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ghcr.io
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+
     - name: Build and push
       uses: docker/build-push-action@v5
       with:
         context: .
         push: true
-        tags: ceskaexpedice/kramerius-admin-client:${{steps.extract_version.outputs.version_without_v}}
-        build-args: ADMIN_ADDR=${{ runner.temp }}/dist/kramerius-admin
+        tags: |
+          ceskaexpedice/kramerius-admin-client:${{ steps.extract_version.outputs.version_without_v }}
+          ghcr.io/ceskaexpedice/kramerius-admin-client:${{ steps.extract_version.outputs.version_without_v }}

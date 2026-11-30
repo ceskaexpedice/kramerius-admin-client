@@ -498,8 +498,13 @@ export class CollectionComponent implements OnInit {
       if (result == 'added') {
         this.ui.showInfoSnackBar(`snackbar.success.addingAnItem`);
         this.loadData(this.collection.id)
+      } else if (result === 'edited') {
+        this.ui.showInfoSnackBar('snackbar.success.savingAnItem');
+        this.loadData(this.collection.id);
       } else if (result === 'error') {
         this.ui.showErrorSnackBar("snackbar.error.addingAnItem");
+      } else if (result === 'edit-error') {
+        this.ui.showErrorSnackBar('snackbar.error.savingAnItem');
       } else if (result === 'cancel' || result === undefined) {
         //nothing, dialog was closed
       }

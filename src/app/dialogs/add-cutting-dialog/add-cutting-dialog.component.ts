@@ -100,8 +100,10 @@ export class AddCuttingDialogComponent implements OnInit {
       description: this.description,
       url: this.url
     }).subscribe(result=> {
-      //this.dialogRef.close('added');
-    });    
+      this.dialogRef.close('edited');
+    }, () => {
+      this.dialogRef.close('edit-error');
+    });
   }
 
   adding = false;
