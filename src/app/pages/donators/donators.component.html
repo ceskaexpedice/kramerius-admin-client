@@ -1,0 +1,148 @@
+<div class="app-processes app-fxLayout app-column app-fill app-form-customize">
+
+  <div class="app-fxLayout app-column app-fill">
+    <div class="app-topbar">
+
+      <div class="app-breadcrumbs app-mb-6">
+        <mat-icon class="material-icons-outlined app-mr-2">home</mat-icon>
+        <a routerLink="/">home</a>
+        <span class="app-separator">/</span>
+        <span class="app-last">{{ 'sites.donators.title' | translate }}</span>
+      </div>
+
+      <div class="app-fxLayout app-row app-gap-2 app-row-wrap app-mb-2">
+        <div class="app-fxLayout app-row app-center-v app-mb-2">
+
+        </div>
+
+        <div class="app-fxLayout app-row app-center-v app-mb-2">
+
+          <button mat-icon-button [matTooltip]="'button.reloadProcesses' | translate" (click)="reload()" [disabled]="loading()">
+            <mat-icon>refresh</mat-icon>
+          </button>
+          
+        </div>
+      </div>
+    </div>
+
+    <div class="app-fxFlex app-container-fluid app-oh">
+      @if (!errorState) {
+        <div class="app-table-wrapper app-view-border app-maxh-100 app-oa-y">
+          @if (loading()) {
+            <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+          }
+          <table mat-table [dataSource]="donators">
+            <ng-container matColumnDef="select">
+              <th mat-header-cell *matHeaderCellDef>
+                @if (donators.length !== 0) {
+                  <mat-checkbox (change)="$event ? masterToggle() : null" [checked]="selection.hasValue() && isAllSelected()" [indeterminate]="selection.hasValue() && !isAllSelected()"  [matTooltip]="'desc.selectAllCollections' | translate"></mat-checkbox>
+                }
+              </th>
+              <!-- disabled when expand -->
+              <td mat-cell *matCellDef="let row">
+                <mat-checkbox (click)="$event.stopPropagation()" (change)="$event ? selection.toggle(row) : null" [checked]="selection.isSelected(row)"  [matTooltip]="'desc.selectThisCollection' | translate"></mat-checkbox>
+                @if (row.expanded) {
+                  @for (p of row.processes; track p) {
+                    <div class="app-col-expanded">&#160;</div>
+                  }
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="selection">
+              <th mat-header-cell *matHeaderCellDef class="app-col-checkbox">
+                <mat-checkbox (change)="$event ? masterToggle() : null" [checked]="selection.hasValue() && isAllSelected()" [indeterminate]="selection.hasValue() && !isAllSelected()" class="app-fxLayout app-center-h"></mat-checkbox>
+              </th>
+              <td mat-cell *matCellDef="let element" class="app-col-checkbox">
+                <mat-checkbox (click)="$event.stopPropagation()" (change)="$event ? selection.toggle(element) : null" class="app-fix-expanded app-tdn" [checked]="selection.isSelected(element)"></mat-checkbox>
+                @if (element.expanded) {
+                  @for (p of element.processes; track p) {
+                    <div class="app-col-expanded app-ml-n4">&#160;</div>
+                  }
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="expand">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let element">
+                @if (element.hasSubprocesses()) {
+                  <a (click)="element.expanded = !element.expanded; $event.preventDefault(); $event.stopPropagation()" [matTooltip]="'button.showThreads' | translate" class="app-fix-expanded app-tdn">
+                    <mat-icon class="app-20">{{ element.expanded ? 'remove' : 'add' }}</mat-icon>
+                  </a>
+                }
+                @if (element.expanded) {
+                  @for (p of element.processes; track p) {
+                    <div class="app-col-expanded">&#160;</div>
+                  }
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="id">
+              <th mat-header-cell *matHeaderCellDef>Id</th>
+              <td mat-cell *matCellDef="let element">
+                <span class="app-fix-expanded">
+                  <a [routerLink]="'/donators/' + element.id"
+                    class="app-mr-2 app-uuid"
+                    [matTooltip]="element.id"
+                    matTooltipPosition="above">
+                    {{ element.id }}
+                  </a>
+                </span>
+                @if (element.expanded) {
+                  @for (p of element.processes; track p) {
+                    <div class="app-col-expanded">&#160;</div>
+                  }
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="name">
+              <th mat-header-cell *matHeaderCellDef>{{ 'desc.name' | translate }}</th>
+              <td mat-cell *matCellDef="let element" >
+                <div class="app-text-cutter-wrapper">
+                  <div class="app-text-cutter">
+                    {{ element.getName() }}
+                  </div>
+                </div>
+                
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="action">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let element" class="app-col-icon">
+                <span class="app-fix-expanded">
+                  @if (element.isDeletable()) {
+                    <!-- <button (click)="onRemoveProcess(element); $event.preventDefault(); $event.stopPropagation()" mat-icon-button [matTooltip]="'button.deleteProcess' | translate" matTooltipPosition="below" color="primary" [class.app-avoid-click]="notAllowed(element.id)">
+                      <mat-icon>delete</mat-icon>
+                    </button> -->
+                  }
+                  @if (element.isKillable()) {
+                    <!-- <button (click)="onKillProcess(element); $event.preventDefault(); $event.stopPropagation()" mat-icon-button [matTooltip]="'button.cancelProcess' | translate" matTooltipPosition="below" color="warn" [class.app-avoid-click]="notAllowed(element.id)">
+                      <mat-icon>cancel</mat-icon>
+                    </button> -->
+                  }
+                </span>
+                @if (element.expanded) {
+                  @for (p of element.processes; track p) {
+                    <div class="app-col-expanded app-mr-n4">&#160;</div>
+                  }
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" ></tr>
+          </table>
+          @if (!loading()) {
+            <!-- <mat-paginator [length]="resultCount" hidePageSize="false" [pageIndex]="pageIndex" [pageSize]="pageSize" [pageSizeOptions]="[50, 100, 1000]" (page)="onPageChanged($event)"></mat-paginator> -->
+          }
+        </div>
+      }
+
+      @if (errorState) {
+        <mat-card appearance="outlined" class="app-view-alert app-warn">
+          <mat-card-content>
+            <mat-icon>error</mat-icon>{{ errorMessage }}
+          </mat-card-content>
+        </mat-card>
+      }
+    </div>
+  </div>
+</div>

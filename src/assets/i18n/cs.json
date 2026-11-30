@@ -225,6 +225,11 @@
         "icon": "local_library"
       }
     },
+    "donators": {
+      "title": "Donátoři",
+      "desc": "Seznam donátorů.",
+      "icon": "dollar"
+    },
     "indexing": {
       "title": "Indexace",
       "object": {

@@ -40,6 +40,9 @@
       @if (allowedGlobalAction('a_collections_read') || allowedGlobalAction('a_collections_edit')) {
         <a [routerLink]="cdkMode ? '/cdk-collections' : '/collections'" routerLinkActive="active" mat-button (click)="cdkMode ? setDefaultRoute('cdk-collections.view','cdk') : null">{{ 'sites.collections.title' | translate }}</a>
       }
+      @if (allowedGlobalAction('a_collections_read') || allowedGlobalAction('a_donators_edit')) {
+        <a routerLink="/donators" routerLinkActive="active" mat-button>{{ 'sites.donators.title' | translate }}</a>
+      }
       @if (allowedGlobalAction('a_index')) {
         <a routerLink="/indexing" routerLinkActive="active" mat-button (click)="setDefaultRoute('indexing.view','object')">{{ 'sites.indexing.title' | translate }}</a>
       }
