@@ -33,6 +33,7 @@
       <!-- pravo pro objekt -->
       @if (allowedGlobalAction('a_rights_edit')) {
         <a routerLink="/access" routerLinkActive="active" mat-button (click)="setDefaultRoute('access.view','actions')">{{ 'sites.access.title' | translate }}</a>
+        <a routerLink="/users" routerLinkActive="active" mat-button>{{ 'sites.access.users.title' | translate }}</a>
       }
       @if (allowedGlobalAction('a_process_edit') || allowedGlobalAction('a_process_read')) {
         <a routerLink="/processes" routerLinkActive="active" mat-button>{{ 'sites.processes.title' | translate }}</a>

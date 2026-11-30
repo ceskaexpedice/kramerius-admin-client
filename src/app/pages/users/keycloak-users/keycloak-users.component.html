@@ -159,6 +159,33 @@
               <p>{{ 'sites.access.users.noLicenses' | translate }}</p>
             }
           </section>
+          <section class="user-detail-section user-folders-section">
+            <h3>{{ 'sites.access.users.folders' | translate }}</h3>
+            @if (foldersState === 'loading') {
+              <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+              <p>{{ 'sites.access.users.loadingFolders' | translate }}</p>
+            } @else if (foldersState === 'error') {
+              <p class="app-color-warn">{{ 'sites.access.users.foldersError' | translate }}</p>
+            } @else if (userFolders.length === 0) {
+              <p>{{ 'sites.access.users.noFolders' | translate }}</p>
+            } @else {
+              <ul class="user-folders-list">
+                @for (folder of userFolders; track folder.uuid) {
+                  <li>
+                    @if (folderUrl(folder.uuid); as url) {
+                      <a [href]="url" target="_blank" rel="noopener noreferrer">{{ folder.name || folder.uuid }}</a>
+                    } @else {
+                      <span>{{ folder.name || folder.uuid }}</span>
+                    }
+                    <span>{{ 'sites.access.users.folderItemsCount' | translate }}: {{ folder.itemsCount }}</span>
+                    @if (folder.updatedAt) {
+                      <span>{{ 'sites.access.users.folderUpdatedAt' | translate }}: {{ folder.updatedAt | date:'d. M. yyyy H:mm' }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            }
+          </section>
           <section class="user-detail-section user-detail-attributes-section">
             <h3>{{ 'sites.access.users.attributes' | translate }}</h3>
             @if (getAttributes(expandedDetails).length) {

@@ -18,6 +18,7 @@ import { AdminApiService } from 'src/app/services/admin-api.service';
 import { MatDialog } from '@angular/material/dialog';
 import { KeycloakUserIpLocationDialogComponent } from 'src/app/dialogs/keycloak-user-ip-location-dialog/keycloak-user-ip-location-dialog.component';
 import { MappedRoleRuleDialogComponent } from 'src/app/dialogs/mapped-role-rule-dialog/mapped-role-rule-dialog.component';
+import { AppSettings } from 'src/app/services/app-settings';
 
 @Component({
   selector: 'app-keycloak-users',
@@ -44,11 +45,13 @@ export class KeycloakUsersComponent implements OnInit {
   expandedUser: any = null;
   expandedDetails: any = null;
   detailState: 'loading' | 'success' | 'error' | null = null;
+  userFolders: any[] = [];
+  foldersState: 'loading' | 'success' | 'error' | null = null;
 
   isUserRow = (_: number, row: { kind: 'user' | 'detail' }) => row.kind === 'user';
   isExpandedUserRow = (_: number, row: { kind: 'user' | 'detail' }) => row.kind === 'detail';
 
-  constructor(private api: AdminApiService, private dialog: MatDialog) {}
+  constructor(private api: AdminApiService, private dialog: MatDialog, public appSettings: AppSettings) {}
 
   ngOnInit() {
     this.load();
@@ -83,6 +86,8 @@ export class KeycloakUsersComponent implements OnInit {
         this.expandedUser = null;
         this.expandedDetails = null;
         this.detailState = null;
+        this.userFolders = [];
+        this.foldersState = null;
         this.rebuildTableRows();
         this.hasMore = !!res.hasMore;
         this.state = 'success';
@@ -99,6 +104,8 @@ export class KeycloakUsersComponent implements OnInit {
       this.expandedUser = null;
       this.expandedDetails = null;
       this.detailState = null;
+      this.userFolders = [];
+      this.foldersState = null;
       this.rebuildTableRows();
       return;
     }
@@ -106,16 +113,51 @@ export class KeycloakUsersComponent implements OnInit {
     this.expandedUser = user;
     this.expandedDetails = null;
     this.detailState = 'loading';
+    this.userFolders = [];
+    this.foldersState = 'loading';
     this.rebuildTableRows();
     this.api.getKeycloakUser(user.id).subscribe({
       next: details => {
         if (this.expandedUser === user) {
           this.expandedDetails = details;
           this.detailState = 'success';
+          if (typeof details?.uid === 'string' && details.uid.trim()) {
+            this.loadUserFolders(details.uid, user);
+          } else {
+            this.foldersState = 'error';
+          }
         }
       },
       error: () => {
         if (this.expandedUser === user) this.detailState = 'error';
+      }
+    });
+  }
+
+  folderUrl(folderUuid: string): string | null {
+    const baseUrl = this.appSettings.userClientBaseUrl?.replace(/\/+$/, '');
+    return baseUrl && folderUuid ? `${baseUrl}/folders/${encodeURIComponent(folderUuid)}` : null;
+  }
+
+  private loadUserFolders(userId: string, selectedUser: any, offset = 0, loadedFolders: any[] = []): void {
+    this.api.foldersForUser(userId, offset).subscribe({
+      next: (response: any) => {
+        if (this.expandedUser !== selectedUser) return;
+
+        const page = Array.isArray(response?.folders) ? response.folders : [];
+        const folders = [...loadedFolders, ...page];
+        const total = Number(response?.filteredCount ?? response?.totalCount ?? folders.length);
+
+        if (page.length > 0 && folders.length < total) {
+          this.loadUserFolders(userId, selectedUser, offset + page.length, folders);
+          return;
+        }
+
+        this.userFolders = folders;
+        this.foldersState = 'success';
+      },
+      error: () => {
+        if (this.expandedUser === selectedUser) this.foldersState = 'error';
       }
     });
   }

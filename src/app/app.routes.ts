@@ -25,6 +25,7 @@ import { CdkCollectionComponent } from './pages/cdk-collections/cdk-collection/c
 import { CdkCollectionsComponent } from './pages/cdk-collections/cdk-collections.component';
 import { MonitoringComponent } from './pages/monitoring/monitoring.component';
 import { AppSettings } from './services/app-settings';
+import { UsersComponent } from './pages/users/users.component';
 
 const clientSettingsEnabledGuard: CanActivateFn = () => {
   const settings = inject(AppSettings);
@@ -86,6 +87,10 @@ export const routes: Routes = [
   { path: 'access/licenses', component: AccessComponent, canActivate: [AuthGuard] },
   { path: 'access/params', component: AccessComponent, canActivate: [AuthGuard] },
   { path: 'access/users', component: AccessComponent, canActivate: [AuthGuard] },
+  { path: 'access/user-folders', component: AccessComponent, canActivate: [AuthGuard] },
+  { path: 'access/user-role-mapping', component: AccessComponent, canActivate: [AuthGuard] },
+  { path: 'users/folders', component: UsersComponent, canActivate: [AuthGuard] },
+  { path: 'users', component: UsersComponent, canActivate: [AuthGuard] },
   { path: 'import', redirectTo: 'import/foxml' },
   { path: 'import/foxml', component: ImportComponent, canActivate: [AuthGuard] },
   { path: 'import/ndk', component: ImportComponent, canActivate: [AuthGuard] },

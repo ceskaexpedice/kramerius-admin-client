@@ -1,0 +1,94 @@
+<div class="user-folders-page">
+  @if (summaryState === 'loading') {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  } @else if (summaryState === 'error') {
+    <mat-card appearance="outlined" class="app-view-alert app-warn">
+      <mat-card-content>
+        <mat-icon>error</mat-icon>{{ 'sites.access.userFolders.summaryError' | translate }}
+      </mat-card-content>
+    </mat-card>
+  } @else {
+    <div class="user-folders-summary">
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>{{ 'sites.access.userFolders.folderCount' | translate }}</mat-card-title></mat-card-header>
+        <mat-card-content><strong>{{ totalFolders }}</strong></mat-card-content>
+      </mat-card>
+      <mat-card appearance="outlined">
+        <mat-card-header><mat-card-title>{{ 'sites.access.userFolders.usersWithFolders' | translate }}</mat-card-title></mat-card-header>
+        <mat-card-content><strong>{{ usersWithFolders }}</strong></mat-card-content>
+      </mat-card>
+    </div>
+  }
+
+  <section class="user-folders-table-section">
+    <div class="user-folders-search">
+      <mat-form-field appearance="outline" class="user-folders-search-field">
+        <mat-label>{{ 'sites.access.userFolders.search' | translate }}</mat-label>
+        <input matInput [(ngModel)]="query" (keyup.enter)="search()">
+      </mat-form-field>
+      <button matButton="filled" color="primary" type="button" (click)="search()">
+        <mat-icon>search</mat-icon>{{ 'sites.access.userFolders.searchButton' | translate }}
+      </button>
+      @if (query || appliedQuery) {
+        <button matButton="outlined" type="button" (click)="clearSearch()">
+          {{ 'sites.access.userFolders.clearSearch' | translate }}
+        </button>
+      }
+    </div>
+
+    @if (tableState === 'loading') {
+      <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    } @else if (tableState === 'error') {
+      <mat-card appearance="outlined" class="app-view-alert app-warn">
+        <mat-card-content>
+          <mat-icon>error</mat-icon>{{ 'sites.access.userFolders.loadError' | translate }}
+        </mat-card-content>
+      </mat-card>
+    } @else if (folders.length === 0) {
+      <p class="app-empty-state">{{ 'sites.access.userFolders.noResults' | translate }}</p>
+    } @else {
+      <div class="app-table-wrapper app-view-border app-maxh-100 app-oa-y">
+        <table class="app-table app-w-100">
+          <thead>
+            <tr>
+              <th>{{ 'sites.access.userFolders.name' | translate }}</th>
+              <th>{{ 'sites.access.userFolders.uuid' | translate }}</th>
+              <th>{{ 'sites.access.userFolders.itemsCount' | translate }}</th>
+              <th>{{ 'sites.access.userFolders.users' | translate }}</th>
+              <th>{{ 'sites.access.userFolders.updatedAt' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (folder of folders; track folder.uuid) {
+              <tr>
+                <td>{{ folder.name || '—' }}</td>
+                <td class="user-folder-uuid">{{ folder.uuid }}</td>
+                <td>{{ folder.itemsCount }}</td>
+                <td>
+                  @if (folder.users?.length) {
+                    <ul class="user-folder-users">
+                      @for (user of folder.users; track user.userId) {
+                        <li>{{ user.userId }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>{{ folder.updatedAt | date:'d. M. yyyy H:mm' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      <mat-paginator
+        [length]="filteredCount"
+        [pageIndex]="offset / pageSize"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="pageSizes"
+        (page)="onPageChanged($event)"
+        showFirstLastButtons>
+      </mat-paginator>
+    }
+  </section>
+</div>

@@ -932,8 +932,14 @@ export class AdminApiService {
     return url;    
   }
 
-  folders() {
-    return this.get(`/folders`);
+  folders(offset = 0, limit = 200, query?: string) {
+    const params: any = { offset, limit };
+    if (query?.trim()) params.q = query.trim();
+    return this.get(`/folders`, params);
+  }
+
+  foldersForUser(userId: string, offset = 0, limit = 200) {
+    return this.get(`/folders`, { userId, offset, limit });
   }
 
   /** generic statistic search */

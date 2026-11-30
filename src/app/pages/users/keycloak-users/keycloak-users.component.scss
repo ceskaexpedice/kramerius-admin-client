@@ -31,6 +31,36 @@
   background: var(--app-color-lightnes);
 }
 
+.user-folders-section {
+  grid-column: 1 / -1;
+}
+
+.user-folders-list {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.user-folders-list li {
+  display: grid;
+  grid-template-columns: minmax(140px, 2fr) repeat(2, minmax(120px, 1fr));
+  gap: 8px 16px;
+  align-items: center;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--app-default-border-color);
+}
+
+.user-folders-list li:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.user-folders-list a {
+  overflow-wrap: anywhere;
+}
+
 /* Added by AI; designer may adjust the expanded login-event section layout. */
 .user-detail-summary,
 .user-detail-attributes-section,
@@ -233,6 +263,11 @@
   .user-role-columns {
     gap: 12px;
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .user-folders-list li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
 
   .user-role-divider {
