@@ -533,7 +533,7 @@ export class AdminApiService {
     return this.delete(`/roles/${role.id}`);
   }
 
-  searchKeycloakUsers(search: string, first: number, max: number, lastLoginWithinMinutes?: number): Observable<any> {
+  searchKeycloakUsers(search: string, first: number, max: number, lastLoginWithinMinutes?: number, inactiveSince?: string): Observable<any> {
     const params: any = { first, max };
     if (search && search.trim()) {
       params.search = search.trim();
@@ -541,7 +541,14 @@ export class AdminApiService {
     if (lastLoginWithinMinutes !== undefined) {
       params.lastLoginWithinMinutes = lastLoginWithinMinutes;
     }
+    if (inactiveSince) {
+      params.inactiveSince = inactiveSince;
+    }
     return this.get('/keycloak/users/search', params);
+  }
+
+  deleteKeycloakUsers(ids: string[]): Observable<any> {
+    return this.post('/keycloak/users/delete', { ids });
   }
 
   getAuthMappingRules(): Observable<any> {

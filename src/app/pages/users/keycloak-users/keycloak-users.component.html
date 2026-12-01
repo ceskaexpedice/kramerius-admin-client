@@ -11,7 +11,34 @@
     <mat-label>{{ 'sites.access.users.minutes' | translate }}</mat-label>
     <input matInput type="number" min="1" step="1" [(ngModel)]="lastLoginWithinMinutes" name="lastLoginWithinMinutes" [disabled]="!recentLoginOnly || state === 'loading'" (keyup.enter)="onSearch()">
   </mat-form-field>
+  <mat-checkbox [(ngModel)]="inactiveOnly" name="inactiveOnly" (change)="onInactiveToggle()" [disabled]="state === 'loading'">
+    {{ 'sites.access.users.inactiveOnly' | translate }}
+  </mat-checkbox>
+  <mat-form-field appearance="outline" class="user-inactive-since">
+    <mat-label>{{ 'sites.access.users.inactiveSince' | translate }}</mat-label>
+    <input matInput type="date" [max]="maxInactiveSince" [(ngModel)]="inactiveSince" name="inactiveSince" [disabled]="!inactiveOnly || state === 'loading'" (keyup.enter)="onSearch()">
+  </mat-form-field>
 </div>
+
+@if (inactiveOnly) {
+<p class="user-inactive-info">
+  <mat-icon inline>info</mat-icon> {{ 'sites.access.users.inactiveInfo' | translate }}
+</p>
+}
+
+@if (selected.size > 0) {
+<div class="app-fxLayout app-row app-center-v app-gap-2 app-mb-2 user-bulk-actions">
+  <span>{{ 'sites.access.users.selectedCount' | translate: { count: selected.size } }}</span>
+  <button matButton="filled" color="warn" (click)="deleteSelected()" [disabled]="deleting">
+    <mat-icon>delete</mat-icon>{{ 'sites.access.users.deleteSelected' | translate }}
+  </button>
+  <button matButton (click)="selected.clear()" [disabled]="deleting">{{ 'sites.access.users.clearSelection' | translate }}</button>
+</div>
+}
+
+@if (deleting) {
+<mat-progress-bar mode="indeterminate"></mat-progress-bar>
+}
 
 @if (state == 'loading') {
 <mat-progress-bar mode="indeterminate"></mat-progress-bar>
@@ -31,6 +58,16 @@
 } @else {
 <div class="app-table-wrapper app-view-border app-maxh-100 app-oa-y">
 <table mat-table [dataSource]="tableRows" class="app-w-100" multiTemplateDataRows>
+  <ng-container matColumnDef="select">
+    <th mat-header-cell *matHeaderCellDef>
+      <mat-checkbox [checked]="allOnPageSelected" [indeterminate]="someOnPageSelected" (change)="toggleAllOnPage()"
+                    [attr.aria-label]="'sites.access.users.selectAll' | translate"></mat-checkbox>
+    </th>
+    <td mat-cell *matCellDef="let row">
+      <mat-checkbox [checked]="isSelected(row.user)" (change)="toggleSelected(row.user)"
+                    [attr.aria-label]="'sites.access.users.select' | translate"></mat-checkbox>
+    </td>
+  </ng-container>
   <ng-container matColumnDef="username">
     <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.users.username' | translate }}</th>
     <td mat-cell *matCellDef="let row">
@@ -54,6 +91,25 @@
   <ng-container matColumnDef="created">
     <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.users.created' | translate }}</th>
     <td mat-cell *matCellDef="let row">{{ row.user.createdTimestamp | date:'d. M. yyyy' }}</td>
+  </ng-container>
+  <ng-container matColumnDef="lastLogin">
+    <th mat-header-cell *matHeaderCellDef>{{ 'sites.access.users.lastLogin' | translate }}</th>
+    <td mat-cell *matCellDef="let row">
+      @if (row.user.lastLogin) {
+        {{ row.user.lastLogin | date:'d. M. yyyy H:mm' }}
+      } @else {
+        <span class="app-color-warn">{{ 'sites.access.users.noLoginRecorded' | translate }}</span>
+      }
+    </td>
+  </ng-container>
+  <ng-container matColumnDef="actions">
+    <th mat-header-cell *matHeaderCellDef></th>
+    <td mat-cell *matCellDef="let row">
+      <button mat-icon-button type="button" color="warn" (click)="deleteUsers([row.user])" [disabled]="deleting"
+              [matTooltip]="'sites.access.users.delete' | translate" [attr.aria-label]="'sites.access.users.delete' | translate">
+        <mat-icon>delete</mat-icon>
+      </button>
+    </td>
   </ng-container>
   <ng-container matColumnDef="userDetails">
     <td mat-cell *matCellDef="let row" [attr.colspan]="columns.length">

@@ -278,3 +278,12 @@
     grid-template-columns: minmax(120px, 1fr) minmax(0, 2fr);
   }
 }
+
+.user-inactive-since {
+  width: 180px;
+}
+
+.user-inactive-info {
+  color: var(--mat-sys-on-surface-variant, rgba(0, 0, 0, .6));
+  margin: -8px 0 12px;
+}
