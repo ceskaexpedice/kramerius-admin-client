@@ -392,8 +392,9 @@ export class AdminApiService {
   }
 
 
-  setChildrenOrder(parentPid: string, childernPids: string[]): Observable<any> {
-    return this.put(`/items/${parentPid}/children_order`, { parentPid: parentPid, childrenPids: childernPids }).pipe(
+  setChildrenOrder(parentPid: string, childernPids: string[], reindex = false): Observable<any> {
+    const reindexParam = reindex ? '?reindex=true' : '';
+    return this.put(`/items/${parentPid}/children_order${reindexParam}`, { parentPid: parentPid, childrenPids: childernPids }).pipe(
       delay(300),
     )
   }

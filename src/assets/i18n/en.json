@@ -357,6 +357,7 @@
     }
   },
   "navbar": {
+    "userAdministration": "Administration",
     "logout": "Logout"
   },
   "rights": {
@@ -1219,6 +1220,7 @@
       "changeFlagOnLicense": "The license flag change process has been scheduled",
       "changeItemsOrder": "The order of the items has been changed",
       "changeItemsOrderSaved": "The change in order of items has been saved",
+      "changeItemsOrderAndReindex": "Order saved, indexing started",
       "scheduleDeleteSelectedItemsFromCollection": "The process of deleting the selected items from the collection has been successfully started",
       "setRepresentativePage": "Setup of the representative page was successful",
       "startTheProcess": "The process was successfully scheduled",

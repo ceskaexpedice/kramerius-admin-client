@@ -362,6 +362,7 @@
     }
   },
   "navbar": {
+    "userAdministration": "Správa",
     "logout": "Odhlásit"
   },
   "rights": {
@@ -1223,6 +1224,7 @@
       "changeFlagOnLicense": "Proces změny příznaku na licenci byl naplánován",
       "changeItemsOrder": "Pořadí položek bylo změněno",
       "changeItemsOrderSaved": "Změna pořadí položek byla uložena",
+      "changeItemsOrderAndReindex": "Pořadí uloženo, spuštěna indexace",
       "scheduleDeleteSelectedItemsFromCollection": "Proces smazaní vybraných položek ze sbírky byl úspěšně spuštěn",
       "setRepresentativePage": "Nastavení reprezentativní stránky proběhlo úspěšně",
       "startTheProcess": "Proces byl úspěšně naplánován",
