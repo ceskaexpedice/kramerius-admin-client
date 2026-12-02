@@ -2,7 +2,7 @@
 
 
 <div class="app-p-4">
-  <mat-form-field class="app-w-100">
+  <mat-form-field class="app-w-100" floatLabel="always">
     <mat-label>{{ 'desc.collectionName'  | translate }} ({{ 'lang.' + lang | translate }})</mat-label>
     <input matInput [(ngModel)]="name" (ngModelChange)="onModelLangChange('names',$event)" >
   </mat-form-field>
@@ -19,7 +19,7 @@
     <img onerror="this.src='assets/img/no-image.png'" [src]="getThumb(collection)" class="app-representative-page" [matTooltip]="'button.representativePage' | translate">
     <div>
       <input type="file" (change)="onFileSelected($event)" accept="image/*" #fileInput class="app-dn">
-      <button matButton="filled" color="primary" (click)="fileInput.click()">
+      <button matButton="filled" color="primary" (click)="fileInput.click()" [attr.aria-label]="'button.changeRepresentativeView' | translate">
         {{ 'button.changeRepresentativeView' | translate }}
       </button>
     </div>

@@ -293,7 +293,8 @@ export class AdminApiService {
       contents: collection.contents,
       keywords:collection.keywords,
       standalone: collection.standalone,
-      author: collection.author
+      author: collection.author,
+      privateNotes: collection.privateNotes
     }
     return this.put(`/collections/${collection.id}`, payload);
   }

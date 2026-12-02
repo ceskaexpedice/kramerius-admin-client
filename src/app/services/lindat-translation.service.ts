@@ -4,6 +4,8 @@ import { map, Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class LindatTranslationService {
+
+  // lindat translate service
   private readonly url = 'https://lindat.mff.cuni.cz/services/translation/api/v2/languages/';
 
   constructor(private http: HttpClient) { }
