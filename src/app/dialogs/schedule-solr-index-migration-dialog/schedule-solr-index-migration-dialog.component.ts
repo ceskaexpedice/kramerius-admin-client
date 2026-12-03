@@ -26,6 +26,12 @@ interface CoreConfiguration {
 })
 export class ScheduleSolrIndexMigrationDialogComponent implements OnInit {
   readonly coreNames: CoreName[] = ['logs', 'processing', 'search'];
+  // Batch limits can be adjusted independently for each Solr core.
+  readonly batchSizeLimits: Record<CoreName, { defaultMax: number; compositeIdMax: number }> = {
+    logs: { defaultMax: 100, compositeIdMax: 50 },
+    processing: { defaultMax: 20, compositeIdMax: 20 },
+    search: { defaultMax: 100, compositeIdMax: 50 }
+  };
   readonly processIds: Record<CoreName, string> = {
     logs: 'solr-logs-index-copy',
     processing: 'solr-processing-index-copy',
@@ -33,7 +39,6 @@ export class ScheduleSolrIndexMigrationDialogComponent implements OnInit {
   };
   selectedCore: CoreName = 'search';
   batchSize = 10;
-  verifyAfterCopy = false;
   destinationUrl = '';
   cores: Partial<Record<CoreName, CoreConfiguration>> = {};
   loading = true;
@@ -41,7 +46,10 @@ export class ScheduleSolrIndexMigrationDialogComponent implements OnInit {
   inProgress = false;
 
   get batchSizeMax(): number {
-    return this.cores[this.selectedCore]?.usesCompositeId ? 50 : 100;
+    const limits = this.batchSizeLimits[this.selectedCore];
+    return this.cores[this.selectedCore]?.usesCompositeId
+      ? limits.compositeIdMax
+      : limits.defaultMax;
   }
 
   constructor(public dialogRef: MatDialogRef<ScheduleSolrIndexMigrationDialogComponent>, private adminApi: AdminApiService) { }
@@ -76,7 +84,7 @@ export class ScheduleSolrIndexMigrationDialogComponent implements OnInit {
       params: {
         destinationUrl: this.destinationUrl.trim(),
         batchSize: this.batchSize,
-        verifyAfterCopy: this.verifyAfterCopy
+        verifyAfterCopy: false
       }
     }).subscribe({
       next: () => this.dialogRef.close('scheduled'),

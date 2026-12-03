@@ -11,3 +11,43 @@
   color: var(--ck-color-text);
   cursor: pointer;
 }
+
+.private-notes {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+  border-radius: 0.5rem;
+  background: var(--mat-sys-surface-container-low, #f7f7fa);
+}
+
+.private-note {
+  margin: 0;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--mat-sys-outline-variant, #c4c6d0);
+  border-radius: 0.375rem;
+  background: var(--mat-sys-surface, #fff);
+}
+
+.private-note-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.private-note-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+  color: var(--mat-sys-on-surface-variant, #5f6368);
+  font-size: 0.8125rem;
+}
+
+.private-note-user {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: var(--mat-sys-primary-container, #eaddff);
+  color: var(--mat-sys-on-primary-container, #21005d);
+  font-weight: 600;
+}

@@ -26,9 +26,6 @@
         <input matSliderThumb name="batchSize" [(ngModel)]="batchSize">
       </mat-slider>
     </div>
-    <mat-checkbox name="verifyAfterCopy" [(ngModel)]="verifyAfterCopy" [disabled]="inProgress">
-      {{ 'modal.scheduleSolrIndexMigration.verifyAfterCopy' | translate }}
-    </mat-checkbox>
     @if (cores[selectedCore]; as configuration) {
       <div class="app-desc">
         <div><strong>{{ 'modal.scheduleSolrIndexMigration.url' | translate }}:</strong> {{ configuration.url }}</div>

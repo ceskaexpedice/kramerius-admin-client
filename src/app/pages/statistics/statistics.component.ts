@@ -119,7 +119,6 @@ export class StatisticsComponent implements OnInit {
   authorOpts: EChartsOption = {};
   providedByLicensesOpts: EChartsOption = {};
   collectionsOpts: EChartsOption = {};
-  folderOpts: EChartsOption = {};
 
   filters: any[] = [];
 
@@ -170,11 +169,7 @@ export class StatisticsComponent implements OnInit {
 
   logfiles: any[] = [];
 
-  users_count: number;
-  users_with_folder: number;
-  folders: any[] = [];
-
-
+  users_count: number; 
 
   // pripojena instance
   constructor(
@@ -193,8 +188,12 @@ export class StatisticsComponent implements OnInit {
 
 
 
-  extractNames(values: (string | number)[]): string[] {
+  extractNames(values: (string | number)[] | null | undefined): string[] {
     const names: string[] = [];
+    if (!Array.isArray(values)) {
+      return names;
+    }
+
     for (let i = 0; i < values.length; i += 2) {
       const name = values[i] as string;
       names.push(name);
@@ -202,9 +201,11 @@ export class StatisticsComponent implements OnInit {
     return names;
   }
 
-  extractCounts(values: (string | number)[]): number[] {
+  extractCounts(values: (string | number)[] | null | undefined): number[] {
     const counts: number[] = [];
-
+    if (!Array.isArray(values)) {
+      return counts;
+    }
     for (let i = 1; i < values.length; i += 2) {
       const count = values[i] as number;
       counts.push(count);
@@ -229,27 +230,29 @@ export class StatisticsComponent implements OnInit {
       this.dateTo != null ? this.dateTo.toISOString() : null,
       this.identifier, this.filters, ['provided_by_license', 'authors', 'langs', 'all_models', 'user']).subscribe((response: any) => {
         if (response['facet_counts']) {
+          const facetFields = response?.facet_counts?.facet_fields ?? {};
 
           // authors 
-          let authors = response['facet_counts']['facet_fields']['authors'];
+          let authors = facetFields['authors'] ?? [];
           let authorCounts = this.extractCounts(authors);
           let authorNames = this.extractNames(authors);
           this.reinitAuthorGraph(authorNames, authorCounts, authors);
 
           // langs
-          let langs = response['facet_counts']['facet_fields']['langs'];
+          let langs = facetFields['langs'] ?? [];
           let langsCount = this.extractCounts(langs);
           let langsNames = this.extractNames(langs);
           this.reinitLangGraph(langsNames, langsCount, langs);
 
           // top level models
-          let models = response['facet_counts']['facet_fields']['all_models'];
+          let models = facetFields['all_models'] ?? [];
           let modelCounts = this.extractCounts(models);
           let modelNames = this.extractNames(models);
           this.reinitTopLevelModelGraph(modelNames, modelCounts);
 
           // top level models
-          this.users_count = response['facet_counts']['facet_fields']['user'].length / 2;
+          const userFacet = facetFields['user'] ?? [];
+          this.users_count = userFacet.length / 2;
 
           // detail models
           // let detailModels = response['facet_counts']['facet_fields']['all_models'];
@@ -258,25 +261,10 @@ export class StatisticsComponent implements OnInit {
           // this.reinitDetailModels(detailModelNames, detailModelCounts);
 
           // providedByLicenses
-          let providedByLicenses = response['facet_counts']['facet_fields']['provided_by_license'];
+          let providedByLicenses = facetFields['provided_by_license'] ?? [];
           let providedLicensesCounts = this.extractCounts(providedByLicenses);
           let providedLicensesNames = this.extractNames(providedByLicenses);
           this.reinitProvidedLicensesGraph(providedLicensesNames, providedLicensesCounts);
-
-          this.adminApi.folders().subscribe((res: any) => {
-            this.folders = res.folders;
-            this.users_with_folder = 0;
-            const users: string[] = [];
-            this.folders.forEach(f => {
-              f.users.forEach((u: any) => {
-                if (!users.includes(u.userId)) {
-                  users.push(u.userId)
-                }
-              });
-            });
-            this.users_with_folder = users.length;
-            this.reinitFoldersGraph(this.folders)
-          });
 
           // check if pids_collection exists
           this.adminApi.statisticsSearch(
@@ -290,7 +278,7 @@ export class StatisticsComponent implements OnInit {
             }], []).subscribe((response: any) => {
 
               let pidModels = modelNames.slice().filter(item => this.topLevelModels.includes(item)).map(item => `pids_${item}`);
-              if (response['response']['numFound'] && response['response']['numFound'] > 0) {
+              if (response?.response?.numFound > 0) {
                 pidModels.push("pids_collection");
               }
 
@@ -303,18 +291,19 @@ export class StatisticsComponent implements OnInit {
                 this.dateTo != null ? this.dateTo.toISOString() : null,
                 this.identifier, this.filters, pidModels).subscribe((response: any) => {
 
-                  this.deatilTypes = '';
+                  this.deatilTypes='';
+                  const pidFacetFields = response?.facet_counts?.facet_fields ?? {};
 
                   // collections
-                  let collections = response['facet_counts']['facet_fields']['pids_collection'];
+                  let collections = pidFacetFields['pids_collection'] ?? [];
                   let collectionCounts = this.extractCounts(collections);
                   let collectionPids = this.extractNames(collections);
                   this.reinitCollectionsGraph(collectionPids, collectionCounts);
 
                   if (this.level != ViewLevel.master) {
-                    let periodicalvolumes = response['facet_counts']['facet_fields']['pids_periodicalvolume'];
-                    let monographunits = response['facet_counts']['facet_fields']['pids_monographunit'];
-                    let periodicalitems = response['facet_counts']['facet_fields']['pids_periodicalitem'];
+                    let periodicalvolumes = pidFacetFields['pids_periodicalvolume'] ?? [];
+                    let monographunits = pidFacetFields['pids_monographunit'] ?? [];
+                    let periodicalitems = pidFacetFields['pids_periodicalitem'] ?? [];
 
                     switch (this.detailDoc['model']) {
                       case 'periodical':
@@ -377,10 +366,11 @@ export class StatisticsComponent implements OnInit {
     }
 
     this.table = new Map<string, any>();
+    const facetFields = response?.facet_counts?.facet_fields ?? {};
 
     for (let i = 0; i < models.length; i++) {
-      let tableFacets = response['facet_counts']['facet_fields'][`pids_${models[i]}`];
-      if (tableFacets) {
+      let tableFacets = facetFields[`pids_${models[i]}`] ?? [];
+      if (Array.isArray(tableFacets) && tableFacets.length > 0) {
         let values = [];
         let tablePids = this.extractNames(tableFacets);
         let tableCounts = this.extractCounts(tableFacets);
@@ -737,52 +727,6 @@ export class StatisticsComponent implements OnInit {
         {
           showBackground: true,
           data: authorItems,
-          type: 'bar'
-        }
-      ]
-    };
-  }
-
-  private reinitFoldersGraph(folders: { itemsCount: number, name: string }[]) {
-    let folderItems: { value: number, name: string }[] = folders.map(f => ({
-      value: f.itemsCount,
-      name: f.name,
-    }));
-
-
-    this.folderOpts = {
-      title: {
-        text: this.translate.instant('sites.statistics.uuid_count'),
-        show: true,
-        top: 20,
-        textStyle: {
-          fontWeight: 'lighter',
-          fontSize: 12
-        }
-      },
-      xAxis: {
-        type: 'category',
-
-        data: folderItems.map(f => f.name),
-        axisTick: {
-          show: false
-        },
-        axisLine: {
-          show: false
-        },
-        z: 10
-      },
-
-      yAxis: {
-        interval: 1
-      },
-      tooltip: {
-        trigger: 'item'
-      },
-      series: [
-        {
-          //showBackground: true,
-          data: folderItems,
           type: 'bar'
         }
       ]

@@ -127,8 +127,30 @@
         "licenses": "Licence",
         "licensesInfo": "Licence jsou vyhodnocovány na základě rolí, atributů a posledního přihlášení (pokud je dostupné).",
         "noLicenses": "Uživatel nemá žádné licence.",
+        "folders": "Uživatelské seznamy",
+        "loadingFolders": "Načítám uživatelské seznamy…",
+        "foldersError": "Seznamy uživatele se nepodařilo načíst.",
+        "noFolders": "Uživatel nemá žádné navázané seznamy.",
+        "folderItemsCount": "Počet položek",
+        "folderUpdatedAt": "Naposledy změněno",
         "empty": "Žádný uživatel neodpovídá hledání.",
         "pageSize": "Na stránku"
+      },
+      "userFolders": {
+        "title": "Seznamy uživatelů",
+        "folderCount": "Celkem seznamů",
+        "usersWithFolders": "Uživatelé s alespoň jedním seznamem",
+        "search": "Hledat podle názvu, UUID nebo ID uživatele",
+        "searchButton": "Hledat",
+        "clearSearch": "Zrušit hledání",
+        "name": "Název seznamu",
+        "uuid": "UUID",
+        "itemsCount": "Počet položek",
+        "users": "Uživatelé",
+        "updatedAt": "Naposledy změněno",
+        "summaryError": "Souhrn seznamů se nepodařilo načíst.",
+        "loadError": "Přehled seznamů se nepodařilo načíst.",
+        "noResults": "Nebyl nalezen žádný seznam."
       },
       "userRoleMapping": {
         "title": "Mapování rolí",
@@ -288,10 +310,7 @@
         "desc": "Generování logů pro NK.",
         "icon": "fitbit"
       },
-      "users_count": "celkem uživatelů",
-      "folders_count": "celkem seznamů",
-      "users_with_folder": "kolik uživatelů má alespoň jeden seznam",
-      "uuid_count": "Počet uuid na seznam"
+      "users_count": "celkem uživatelů"
     },
     "cdk": {
       "title": "ČDK",
@@ -343,6 +362,7 @@
     }
   },
   "navbar": {
+    "userAdministration": "Správa",
     "logout": "Odhlásit"
   },
   "rights": {
@@ -1204,6 +1224,7 @@
       "changeFlagOnLicense": "Proces změny příznaku na licenci byl naplánován",
       "changeItemsOrder": "Pořadí položek bylo změněno",
       "changeItemsOrderSaved": "Změna pořadí položek byla uložena",
+      "changeItemsOrderAndReindex": "Pořadí uloženo, spuštěna indexace",
       "scheduleDeleteSelectedItemsFromCollection": "Proces smazaní vybraných položek ze sbírky byl úspěšně spuštěn",
       "setRepresentativePage": "Nastavení reprezentativní stránky proběhlo úspěšně",
       "startTheProcess": "Proces byl úspěšně naplánován",

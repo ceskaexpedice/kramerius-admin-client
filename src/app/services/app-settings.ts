@@ -36,6 +36,7 @@ export class AppSettings {
   homeDashboard = APP_GLOBAL.homeDashboard || [];
   cdkMode = !!APP_GLOBAL.cdkMode;
   clientSettingsEnabled = APP_GLOBAL.clientSettingsEnabled !== false;
+  collectionTranslationEnabled = APP_GLOBAL.collectionTranslationEnabled === true;
 
   proarc = APP_GLOBAL.proarc || [];
   altoeditor = APP_GLOBAL.altoeditor || [];

@@ -32,7 +32,17 @@
       }
       <!-- pravo pro objekt -->
       @if (allowedGlobalAction('a_rights_edit')) {
-        <a routerLink="/access" routerLinkActive="active" mat-button (click)="setDefaultRoute('access.view','actions')">{{ 'sites.access.title' | translate }}</a>
+        <a mat-button [matMenuTriggerFor]="user_administration_menu" [class.active]="isUserAdministrationRoute()">
+          {{ 'navbar.userAdministration' | translate }}
+        </a>
+        <mat-menu #user_administration_menu="matMenu">
+          <button mat-menu-item routerLink="/access" routerLinkActive="active" (click)="setDefaultRoute('access.view','actions')">
+            {{ 'sites.access.title' | translate }}
+          </button>
+          <button mat-menu-item routerLink="/users" routerLinkActive="active">
+            {{ 'sites.access.users.title' | translate }}
+          </button>
+        </mat-menu>
       }
       @if (allowedGlobalAction('a_process_edit') || allowedGlobalAction('a_process_read')) {
         <a routerLink="/processes" routerLinkActive="active" mat-button>{{ 'sites.processes.title' | translate }}</a>
@@ -40,9 +50,11 @@
       @if (allowedGlobalAction('a_collections_read') || allowedGlobalAction('a_collections_edit')) {
         <a [routerLink]="cdkMode ? '/cdk-collections' : '/collections'" routerLinkActive="active" mat-button (click)="cdkMode ? setDefaultRoute('cdk-collections.view','cdk') : null">{{ 'sites.collections.title' | translate }}</a>
       }
+      <!--
       @if (allowedGlobalAction('a_collections_read') || allowedGlobalAction('a_donators_edit')) {
         <a routerLink="/donators" routerLinkActive="active" mat-button>{{ 'sites.donators.title' | translate }}</a>
       }
+      -->
       @if (allowedGlobalAction('a_index')) {
         <a routerLink="/indexing" routerLinkActive="active" mat-button (click)="setDefaultRoute('indexing.view','object')">{{ 'sites.indexing.title' | translate }}</a>
       }

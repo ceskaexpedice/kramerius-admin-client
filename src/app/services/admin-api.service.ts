@@ -293,7 +293,8 @@ export class AdminApiService {
       contents: collection.contents,
       keywords:collection.keywords,
       standalone: collection.standalone,
-      author: collection.author
+      author: collection.author,
+      privateNotes: collection.privateNotes
     }
     return this.put(`/collections/${collection.id}`, payload);
   }
@@ -392,8 +393,9 @@ export class AdminApiService {
   }
 
 
-  setChildrenOrder(parentPid: string, childernPids: string[]): Observable<any> {
-    return this.put(`/items/${parentPid}/children_order`, { parentPid: parentPid, childrenPids: childernPids }).pipe(
+  setChildrenOrder(parentPid: string, childernPids: string[], reindex = false): Observable<any> {
+    const reindexParam = reindex ? '?reindex=true' : '';
+    return this.put(`/items/${parentPid}/children_order${reindexParam}`, { parentPid: parentPid, childrenPids: childernPids }).pipe(
       delay(300),
     )
   }
@@ -932,8 +934,14 @@ export class AdminApiService {
     return url;    
   }
 
-  folders() {
-    return this.get(`/folders`);
+  folders(offset = 0, limit = 200, query?: string) {
+    const params: any = { offset, limit };
+    if (query?.trim()) params.q = query.trim();
+    return this.get(`/folders`, params);
+  }
+
+  foldersForUser(userId: string, offset = 0, limit = 200) {
+    return this.get(`/folders`, { userId, offset, limit });
   }
 
   /** generic statistic search */

@@ -202,8 +202,8 @@ export class ObjectComponent implements OnInit {
 
   saveOrder() {
 
-    this.adminApi.setChildrenOrder(this.pid, this.parts().map(p => p.pid)).subscribe(() => {
-      this.ui.showInfoSnackBar(`snackbar.success.changeItemsOrderSaved`);
+    this.adminApi.setChildrenOrder(this.pid, this.parts().map(p => p.pid), true).subscribe(() => {
+      this.ui.showInfoSnackBar(`snackbar.success.changeItemsOrderAndReindex`);
     },(error) => {
       console.log(error.status);
       this.ui.showInfoSnackBar(`snackbar.error.anErrorOccurredWhileSaving`);

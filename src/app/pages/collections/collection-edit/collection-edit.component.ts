@@ -159,7 +159,7 @@ export class CollectionEditComponent implements OnInit {
       this.author = this.collection.author;
 
       this.standalone = this.collection.standalone;
-      this.notes_private = this.collection.notes_private;
+      this.notes_private = this.collection.privateNotes || [];
       
     }
   }
@@ -205,6 +205,10 @@ export class CollectionEditComponent implements OnInit {
   }
 
   onEditorReady(editor: any): void {
+    if (!this.appSettings.collectionTranslationEnabled) {
+      return;
+    }
+
     const toolbar = editor.ui.view.toolbar.element;
     if (!toolbar) {
       return;
@@ -232,23 +236,23 @@ export class CollectionEditComponent implements OnInit {
   }
 
   private translateContent(editor: any, button: HTMLButtonElement, select: HTMLSelectElement): void {
-    const langIso = this.isoConvert.isTranslatable(this.sourceLanguage) ? this.isoConvert.convert(this.sourceLanguage)[0] : this.sourceLanguage;
-    const inputText = this.collection.contents[langIso];
+    const sourceLangIso = this.isoConvert.isTranslatable(this.sourceLanguage) ? this.isoConvert.convert(this.sourceLanguage)[0] : this.sourceLanguage;
+    const inputText = this.collection.contents[sourceLangIso] || '';
     const source = this.sourceLanguage;
     const target = this.lang;
     if (this.translating || !inputText.trim() || !source || source === target) {
       return;
     }
 
+    const originalContent = editor.getData();
     this.translating = true;
     button.disabled = true;
     select.disabled = true;
     this.translationService.translate(inputText, source, target).subscribe({
       next: translated => {
-          console.log(translated)
         if (typeof translated !== 'string' || !translated.trim()) {
           this.ui.showErrorSnackBar('snackbar.error.translationFailed');
-        } else if (editor.getData() !== inputText || this.lang !== target) {
+        } else if (editor.getData() === originalContent && this.lang === target) {
           editor.setData(translated);
           this.content = editor.getData();
           this.onModelLangChange('contents', this.content);
@@ -283,7 +287,9 @@ export class CollectionEditComponent implements OnInit {
       text: this.note_private,
       date: new Date(),
       user: this.auth.user.uid
-    })
+    });
+    this.collection.privateNotes = this.notes_private;
+    this.note_private = '';
   }
 
   reloadtimestamp: number;

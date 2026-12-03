@@ -127,8 +127,30 @@
         "licenses": "Licenses",
         "licensesInfo": "Licenses are evaluated based on roles, attributes, and the last login (if available).",
         "noLicenses": "This user has no licenses.",
+        "folders": "User lists",
+        "loadingFolders": "Loading user lists…",
+        "foldersError": "Could not load this user's lists.",
+        "noFolders": "This user has no linked lists.",
+        "folderItemsCount": "Items",
+        "folderUpdatedAt": "Last updated",
         "empty": "No user matches the search.",
         "pageSize": "Per page"
+      },
+      "userFolders": {
+        "title": "User lists",
+        "folderCount": "Total lists",
+        "usersWithFolders": "Users with at least one list",
+        "search": "Search by name, UUID, or user ID",
+        "searchButton": "Search",
+        "clearSearch": "Clear search",
+        "name": "List name",
+        "uuid": "UUID",
+        "itemsCount": "Items",
+        "users": "Users",
+        "updatedAt": "Last updated",
+        "summaryError": "Could not load the list summary.",
+        "loadError": "Could not load the user list overview.",
+        "noResults": "No lists found."
       },
       "userRoleMapping": {
         "title": "Role mapping",
@@ -283,10 +305,7 @@
         "desc": "Generating logs for NK.",
         "icon": "fitbit"
       },
-      "users_count": "Users count",
-      "folders_count": "Folders count",
-      "users_with_folder": "Users with folder",
-      "uuid_count": "Items per folder"
+      "users_count": "Users count"
     },
     "cdk": {
       "title": "ČDK",
@@ -338,6 +357,7 @@
     }
   },
   "navbar": {
+    "userAdministration": "Administration",
     "logout": "Logout"
   },
   "rights": {
@@ -1200,6 +1220,7 @@
       "changeFlagOnLicense": "The license flag change process has been scheduled",
       "changeItemsOrder": "The order of the items has been changed",
       "changeItemsOrderSaved": "The change in order of items has been saved",
+      "changeItemsOrderAndReindex": "Order saved, indexing started",
       "scheduleDeleteSelectedItemsFromCollection": "The process of deleting the selected items from the collection has been successfully started",
       "setRepresentativePage": "Setup of the representative page was successful",
       "startTheProcess": "The process was successfully scheduled",

@@ -7,6 +7,7 @@ export class Collection {
   contents:any = {};
   keywords:any={};
   author:string = "";
+  privateNotes: { text: string; date: Date | string; user: string }[] = [];
   thumbnail:"none";
 
   standalone: boolean = false;
@@ -42,6 +43,10 @@ export class Collection {
 
     collection.contents = json['contents'] || {};
     collection.author = json['author'] || "";
+    collection.privateNotes = (json['privateNotes'] || []).map((note: any) => ({
+      ...note,
+      date: note.date ? new Date(note.date) : ''
+    }));
 
     collection.standalone = json['standalone'];
     if (json['created']) {

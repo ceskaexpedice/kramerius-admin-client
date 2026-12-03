@@ -142,6 +142,11 @@ export class NavbarComponent implements OnInit {
       return retval;
     } else return false;
   }
+
+  isUserAdministrationRoute(): boolean {
+    return this.router.url.startsWith('/access') || this.router.url.startsWith('/users');
+  }
+
   logout() {
     this.auth.logout();
   }

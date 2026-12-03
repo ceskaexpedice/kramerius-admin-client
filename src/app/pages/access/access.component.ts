@@ -12,11 +12,10 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { RolesComponent } from './roles/roles.component';
 import { LicensesComponent } from './licenses/licenses.component';
 import { ParamsComponent } from './params/params.component';
-import { KeycloakUsersComponent } from './keycloak-users/keycloak-users.component';
 import { UserRoleMappingComponent } from './user-role-mapping/user-role-mapping.component';
 
 @Component({
-    imports: [RouterModule, TranslateModule, FormsModule, MatIconModule, MatTabsModule, RightsComponent, RolesComponent, LicensesComponent, ParamsComponent, KeycloakUsersComponent, UserRoleMappingComponent],
+    imports: [RouterModule, TranslateModule, FormsModule, MatIconModule, MatTabsModule, RightsComponent, RolesComponent, LicensesComponent, ParamsComponent, UserRoleMappingComponent],
     selector: 'app-access',
     templateUrl: './access.component.html',
     styleUrls: ['./access.component.scss']
@@ -34,6 +33,14 @@ export class AccessComponent implements OnInit {
     //this.view = this.local.getStringProperty('access.view');
     const routeView = this.router.url.replace('/access/', '');
     const queryView = this.router.parseUrl(this.router.url).queryParams['tab'];
+    if (routeView === 'users' && queryView !== 'user-role-mapping') {
+      this.router.navigate(['/users']);
+      return;
+    }
+    if (routeView === 'user-folders') {
+      this.router.navigate(['/users/folders']);
+      return;
+    }
     this.view = queryView === 'user-role-mapping' ? queryView : routeView;
   }
 
@@ -41,7 +48,7 @@ export class AccessComponent implements OnInit {
     this.view = view;
     this.local.setStringProperty('access.view', view);
     if (view === 'user-role-mapping') {
-      this.router.navigate(['/access/users'], { queryParams: { tab: view } });
+      this.router.navigate(['/access/user-role-mapping']);
       return;
     }
     this.router.navigate(['/access/', view]);

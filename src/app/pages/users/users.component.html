@@ -1,0 +1,29 @@
+<div class="app-users app-fxLayout app-column app-fill">
+  <div class="app-topbar">
+    <div class="app-breadcrumbs app-mb-4">
+      <mat-icon class="material-icons-outlined app-mr-2">home</mat-icon>
+      <a routerLink="/">home</a>
+      <span class="app-separator">/</span>
+      <span class="app-last">{{ 'sites.access.users.title' | translate }}</span>
+    </div>
+    <nav mat-tab-nav-bar [tabPanel]="tabPanel" mat-stretch-tabs="false">
+      <a mat-tab-link (click)="changeView('users')" [active]="view === 'users'">
+        <mat-icon class="material-icons-outlined">group</mat-icon>{{ 'sites.access.users.title' | translate }}
+      </a>
+      <a mat-tab-link (click)="changeView('folders')" [active]="view === 'folders'">
+        <mat-icon class="material-icons-outlined">bookmarks</mat-icon>{{ 'sites.access.userFolders.title' | translate }}
+      </a>
+    </nav>
+    <mat-tab-nav-panel #tabPanel></mat-tab-nav-panel>
+  </div>
+
+  <div class="app-fxFlex app-oa-y">
+    <div class="app-container">
+      @if (view === 'users') {
+        <app-keycloak-users></app-keycloak-users>
+      } @else {
+        <app-user-folders></app-user-folders>
+      }
+    </div>
+  </div>
+</div>
