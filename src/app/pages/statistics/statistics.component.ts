@@ -35,29 +35,29 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { TranslateModule, TranslateService } from '@ngx-translate/core';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import {MatInputModule} from '@angular/material/input';
+import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
-import {MatDatepickerModule} from '@angular/material/datepicker';
-import {MatChipsModule} from '@angular/material/chips';
-import { NgxEchartsDirective, NgxEchartsModule, provideEcharts  } from 'ngx-echarts';
+import { MatDatepickerModule } from '@angular/material/datepicker';
+import { MatChipsModule } from '@angular/material/chips';
+import { NgxEchartsDirective, NgxEchartsModule, provideEcharts } from 'ngx-echarts';
 
 /** Levely zobrazeni - master, detail, subdteial */
 enum ViewLevel {
-  master, detail 
+  master, detail
 }
 
 @Component({
-    imports: [CommonModule, RouterModule, TranslateModule, FormsModule,
-        MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatMenuModule,
-        MatTooltipModule, MatTabsModule, MatDatepickerModule, MatChipsModule,
-        NgxEchartsModule, NgxEchartsDirective
-    ],
-    selector: 'app-statistics',
-    templateUrl: './statistics.component.html',
-    styleUrls: ['./statistics.component.scss'],
-    providers: [
-        provideEcharts(),
-    ]
+  imports: [CommonModule, RouterModule, TranslateModule, FormsModule,
+    MatCardModule, MatButtonModule, MatIconModule, MatFormFieldModule, MatInputModule, MatMenuModule,
+    MatTooltipModule, MatTabsModule, MatDatepickerModule, MatChipsModule,
+    NgxEchartsModule, NgxEchartsDirective
+  ],
+  selector: 'app-statistics',
+  templateUrl: './statistics.component.html',
+  styleUrls: ['./statistics.component.scss'],
+  providers: [
+    provideEcharts(),
+  ]
 })
 export class StatisticsComponent implements OnInit {
 
@@ -73,21 +73,42 @@ export class StatisticsComponent implements OnInit {
 
 
   // Top level modely
-  topLevelModels = ["collection", "monograph", "periodical", "soundrecording", "map", "manuscript", "graphic", "archive", "convolute", "museumExhibit", "article","sheetmusic"];
+  topLevelModels = ["collection", "monograph", "periodical", "soundrecording", "map", "manuscript", "graphic", "archive", "convolute", "museumExhibit", "article", "sheetmusic"];
   topLevelModelsColor = {
-    "monograph":"#c73565",
-    "periodical":"#167a1b",
-    "collection":"#000",
-    "graphic":"#dc2522",
-    "map":"#735f32",
-    "sheetmusic":"#7e4ad8",
-    "soundrecording":"#af580b",
-    "archive":"#144272",
-    "convolute":"#7b4713"
+    "monograph": "#c73565",
+    "periodical": "#167a1b",
+    "collection": "#000",
+    "graphic": "#dc2522",
+    "map": "#735f32",
+    "sheetmusic": "#7e4ad8",
+    "soundrecording": "#af580b",
+    "archive": "#144272",
+    "convolute": "#7b4713"
+  };
+
+  colorByModel: any = {
+    monograph: '#c73565', // ec407a -> knihy
+    monographunit: '#c73565', // ec407a -> knihy
+    map: ' #735F32', // c0ca33 -> mapy
+    periodical: '#167a1b', // 66bb6a -> noviny a casopisy
+    periodicalvolume: '#167a1b', // 66bb6a -> noviny a casopisy
+    periodicalitem: '#167a1b', // 66bb6a -> noviny a casopisy
+    graphic: '#dc2522', // ef5350 -> grafiky
+    soundrecording: ' #af580b', // ffab40 -> audio
+    archive: ' #144272', // 00bfa5 -> archivalie
+    sheetmusic: '#7e4ad8', // 9575cd -> hudebniny
+    manuscript: '#3F4E4F', // 78909c -> rukopisy
+    clippingsvolume: '#7b4713',
+    convolute: '#7b4713',
+    article: '#2858be',
+    internalpart: '#2858be',
+    page: '#8B4513',
+    collection: '#000000',
+    category: '#5a5a5a'
   };
 
   // modely prvni urovne 
-  detailModels = ["monographunit", "periodicalvolume",  "periodicalitem"]
+  detailModels = ["monographunit", "periodicalvolume", "periodicalitem"]
 
 
   // konfigurace grafu 
@@ -149,9 +170,11 @@ export class StatisticsComponent implements OnInit {
 
   logfiles: any[] = [];
 
-  users_count: number; 
-  users_with_folder: number; 
+  users_count: number;
+  users_with_folder: number;
   folders: any[] = [];
+
+
 
   // pripojena instance
   constructor(
@@ -245,7 +268,7 @@ export class StatisticsComponent implements OnInit {
             this.users_with_folder = 0;
             const users: string[] = [];
             this.folders.forEach(f => {
-              f.users.forEach((u:any) => {
+              f.users.forEach((u: any) => {
                 if (!users.includes(u.userId)) {
                   users.push(u.userId)
                 }
@@ -280,7 +303,7 @@ export class StatisticsComponent implements OnInit {
                 this.dateTo != null ? this.dateTo.toISOString() : null,
                 this.identifier, this.filters, pidModels).subscribe((response: any) => {
 
-                  this.deatilTypes='';
+                  this.deatilTypes = '';
 
                   // collections
                   let collections = response['facet_counts']['facet_fields']['pids_collection'];
@@ -289,48 +312,48 @@ export class StatisticsComponent implements OnInit {
                   this.reinitCollectionsGraph(collectionPids, collectionCounts);
 
                   if (this.level != ViewLevel.master) {
-                    let periodicalvolumes =  response['facet_counts']['facet_fields']['pids_periodicalvolume'];
-                    let monographunits =  response['facet_counts']['facet_fields']['pids_monographunit'];
-                    let periodicalitems =  response['facet_counts']['facet_fields']['pids_periodicalitem'];
+                    let periodicalvolumes = response['facet_counts']['facet_fields']['pids_periodicalvolume'];
+                    let monographunits = response['facet_counts']['facet_fields']['pids_monographunit'];
+                    let periodicalitems = response['facet_counts']['facet_fields']['pids_periodicalitem'];
 
-                    switch(this.detailDoc['model']) {
-                        case 'periodical':
-                          if (periodicalvolumes && periodicalvolumes.length > 0) {
-                            let periodicalvolumeCounts = this.extractCounts(periodicalvolumes);
-                            let periodicalvolumePids = this.extractNames(periodicalvolumes);
-                            this.reinitDetailsGraph(periodicalvolumePids, periodicalvolumeCounts);
-                            this.deatilTypes = "periodicalvolume";
-                          } else if (periodicalitems && periodicalitems.length > 0) {
-                            let periodicalitemCount = this.extractCounts(periodicalitems);
-                            let periodicalitemPids = this.extractNames(periodicalitems);
-                            this.reinitDetailsGraph(periodicalitemPids, periodicalitemCount);
-                            this.deatilTypes = "periodicalitem";
-                          } else {  
-                            this.reinitDetailsGraph([], []);
-                          }
-                          break;
-                        case 'periodicalvolume':
-                          if (periodicalitems && periodicalitems.length > 0) {
-                            let periodicalitemCount = this.extractCounts(periodicalitems);
-                            let periodicalitemPids = this.extractNames(periodicalitems);
-                            this.reinitDetailsGraph(periodicalitemPids, periodicalitemCount);
-                            this.deatilTypes = "periodicalitem";
-                          } else {  
-                            this.reinitDetailsGraph([], []);
-                          }
-                          break;
-                        case 'monograph':
-                          if (monographunits && monographunits.length > 0) {
-                            let monographUnitCounts = this.extractCounts(monographunits);
-                            let monographUnitPids = this.extractNames(monographunits);
-                            this.reinitDetailsGraph(monographUnitPids, monographUnitCounts);
-                            this.deatilTypes = "monographunit";
-                          } else {  
-                            this.reinitDetailsGraph([], []);
-                          }
-                          break;
-                        default:
+                    switch (this.detailDoc['model']) {
+                      case 'periodical':
+                        if (periodicalvolumes && periodicalvolumes.length > 0) {
+                          let periodicalvolumeCounts = this.extractCounts(periodicalvolumes);
+                          let periodicalvolumePids = this.extractNames(periodicalvolumes);
+                          this.reinitDetailsGraph(periodicalvolumePids, periodicalvolumeCounts);
+                          this.deatilTypes = "periodicalvolume";
+                        } else if (periodicalitems && periodicalitems.length > 0) {
+                          let periodicalitemCount = this.extractCounts(periodicalitems);
+                          let periodicalitemPids = this.extractNames(periodicalitems);
+                          this.reinitDetailsGraph(periodicalitemPids, periodicalitemCount);
+                          this.deatilTypes = "periodicalitem";
+                        } else {
                           this.reinitDetailsGraph([], []);
+                        }
+                        break;
+                      case 'periodicalvolume':
+                        if (periodicalitems && periodicalitems.length > 0) {
+                          let periodicalitemCount = this.extractCounts(periodicalitems);
+                          let periodicalitemPids = this.extractNames(periodicalitems);
+                          this.reinitDetailsGraph(periodicalitemPids, periodicalitemCount);
+                          this.deatilTypes = "periodicalitem";
+                        } else {
+                          this.reinitDetailsGraph([], []);
+                        }
+                        break;
+                      case 'monograph':
+                        if (monographunits && monographunits.length > 0) {
+                          let monographUnitCounts = this.extractCounts(monographunits);
+                          let monographUnitPids = this.extractNames(monographunits);
+                          this.reinitDetailsGraph(monographUnitPids, monographUnitCounts);
+                          this.deatilTypes = "monographunit";
+                        } else {
+                          this.reinitDetailsGraph([], []);
+                        }
+                        break;
+                      default:
+                        this.reinitDetailsGraph([], []);
                     }
                   }
                   //table top hits
@@ -365,7 +388,7 @@ export class StatisticsComponent implements OnInit {
         for (let j = 0; j < tablePids.length; j++) { map.set(tablePids[j], tableCounts[j]); }
 
 
-        this.clientApi.getPids(tablePids, ['pid','model', 'title.search','date.str','model','root.pid','root.title','part.number.str']).subscribe(resp => {
+        this.clientApi.getPids(tablePids, ['pid', 'model', 'title.search', 'date.str', 'model', 'root.pid', 'root.title', 'part.number.str']).subscribe(resp => {
 
           for (let k = 0; k < resp.length; k++) {
             let count = map.get(resp[k].pid);
@@ -373,7 +396,7 @@ export class StatisticsComponent implements OnInit {
               let val = {
                 count: map.get(resp[k].pid),
                 pid: resp[k].pid,
-                title:  this.getIndexTitle(resp[k])  //resp[k]['title.search']
+                title: this.getIndexTitle(resp[k])  //resp[k]['title.search']
               };
               values.push(val);
             }
@@ -396,13 +419,13 @@ export class StatisticsComponent implements OnInit {
   private reinitDetailsGraph(detailpids: string[], detailcount: number[]) {
 
     let detailItems = [];
-    this.clientApi.getPids(detailpids, ['pid','model', 'title.search*', 'root.title', 'date.str', 'title.search']).subscribe(docs => {
+    this.clientApi.getPids(detailpids, ['pid', 'model', 'title.search*', 'root.title', 'date.str', 'title.search']).subscribe(docs => {
       let details = docs;
       for (let i = 0; i < details.length; i++) {
         let vol = details[i];
-        let model =vol['model'];        
+        let model = vol['model'];
 
-        let translated =  this.ui.getTranslation('desc.'+vol['model']);
+        let translated = this.ui.getTranslation('desc.' + vol['model']);
         let volumeTitle = `${translated} -  ${vol['date.str']} / ${vol['title.search']}`;
 
         let detailItem: any = {
@@ -575,17 +598,19 @@ export class StatisticsComponent implements OnInit {
           filterValue: modelNames[i]
         };
 
-        if (this.rememberColor.has(`${model.filterField}_${model.filterValue}`)) {
-          let c = this.rememberColor.get(`${model.filterField}_${model.filterValue}`);
+        if (this.colorByModel[model.filterValue]) {
           model["itemStyle"] = {
-            color: c
+            color: this.colorByModel[model.filterValue]
           }
-        // } else {
-        //   if (this.topLevelModelsColor[modelNames[i]]) {
-        //     model["itemStyle"] = {
-        //       color: this.topLevelModelsColor[modelNames[i]]
-        //     }
-        //   }
+        } else {
+
+          if (this.rememberColor.has(`${model.filterField}_${model.filterValue}`)) {
+            let c = this.rememberColor.get(`${model.filterField}_${model.filterValue}`);
+            model["itemStyle"] = {
+              color: c
+            }
+          }
+
         }
         topLevelModelItems.push(model);
       }
@@ -718,13 +743,13 @@ export class StatisticsComponent implements OnInit {
     };
   }
 
-  private reinitFoldersGraph(folders: {itemsCount: number, name: string}[]) {
-    let folderItems: {value: number, name: string}[] = folders.map(f => ({
-        value: f.itemsCount,
-        name: f.name,
+  private reinitFoldersGraph(folders: { itemsCount: number, name: string }[]) {
+    let folderItems: { value: number, name: string }[] = folders.map(f => ({
+      value: f.itemsCount,
+      name: f.name,
     }));
-    
-    
+
+
     this.folderOpts = {
       title: {
         text: this.translate.instant('sites.statistics.uuid_count'),
@@ -851,74 +876,74 @@ export class StatisticsComponent implements OnInit {
     this.reinitGraphs();
   }
 
-  csvDetail() { 
-    let url = this.adminApi.statisticsPidsCSVURL( `pids_${this.deatilTypes}`,
+  csvDetail() {
+    let url = this.adminApi.statisticsPidsCSVURL(`pids_${this.deatilTypes}`,
       this.dateFrom != null ? this.dateFrom.toISOString() : null,
       this.dateTo != null ? this.dateTo.toISOString() : null,
       this.identifier, this.filters, [`pids_${this.deatilTypes}`],
       // fmt parameters 
-      ['Count',`${this.deatilTypes}`,'Title','Url'],null, `${this.deatilTypes}`,`${this.deatilTypes}.csv`
+      ['Count', `${this.deatilTypes}`, 'Title', 'Url'], null, `${this.deatilTypes}`, `${this.deatilTypes}.csv`
     );
-    this.document.location.href = this.appSettings.adminApiBaseUrl +'/'+ url;
+    this.document.location.href = this.appSettings.adminApiBaseUrl + '/' + url;
   }
 
   csvCollections() {
-    let url = this.adminApi.statisticsPidsCSVURL( "pids_collection",
+    let url = this.adminApi.statisticsPidsCSVURL("pids_collection",
       this.dateFrom != null ? this.dateFrom.toISOString() : null,
       this.dateTo != null ? this.dateTo.toISOString() : null,
       this.identifier, this.filters, ['pids_collection'],
       // fmt parameters 
-      ['Count','Collection','Title','Url'],null, "Collections","collection.csv"
+      ['Count', 'Collection', 'Title', 'Url'], null, "Collections", "collection.csv"
     );
-    this.document.location.href = this.appSettings.adminApiBaseUrl +'/'+ url;
+    this.document.location.href = this.appSettings.adminApiBaseUrl + '/' + url;
   }
 
   csvModels() {
-    let url = this.adminApi.statisticsFacetsCSVURL( "all_models",
-    this.dateFrom != null ? this.dateFrom.toISOString() : null,
-    this.dateTo != null ? this.dateTo.toISOString() : null,
-    this.identifier, this.filters, ['provided_by_license', 'authors', 'langs', 'all_models'],
-    // fmt parameters 
-    /* header */
-    ['Count','Model'], this.topLevelModels, "Models csv","models.csv"
-  );
-    this.document.location.href = this.appSettings.adminApiBaseUrl +'/'+ url;
-  }
-
-  csvAuthor() {
-    let url = this.adminApi.statisticsFacetsCSVURL( "authors",
-    this.dateFrom != null ? this.dateFrom.toISOString() : null,
-    this.dateTo != null ? this.dateTo.toISOString() : null,
-    this.identifier, this.filters, ['provided_by_license', 'authors', 'langs', 'all_models'],
-    // fmt parameters - allowed values
-    ['Count','Authors'],  null, "Authors csv","authors.csv"
-  );
-    this.document.location.href = this.appSettings.adminApiBaseUrl +'/'+ url;
-      //this.goto(this.appSettings.adminApiBaseUrl +'/'+ url);
-  }
-
-  csvLang() {
-      let url = this.adminApi.statisticsFacetsCSVURL( "langs",
+    let url = this.adminApi.statisticsFacetsCSVURL("all_models",
       this.dateFrom != null ? this.dateFrom.toISOString() : null,
       this.dateTo != null ? this.dateTo.toISOString() : null,
       this.identifier, this.filters, ['provided_by_license', 'authors', 'langs', 'all_models'],
-      ['Count','Lang'],null, "Lang csv","langs.csv"
+      // fmt parameters 
+      /* header */
+      ['Count', 'Model'], this.topLevelModels, "Models csv", "models.csv"
     );
-    this.document.location.href = this.appSettings.adminApiBaseUrl +'/'+ url;
+    this.document.location.href = this.appSettings.adminApiBaseUrl + '/' + url;
+  }
+
+  csvAuthor() {
+    let url = this.adminApi.statisticsFacetsCSVURL("authors",
+      this.dateFrom != null ? this.dateFrom.toISOString() : null,
+      this.dateTo != null ? this.dateTo.toISOString() : null,
+      this.identifier, this.filters, ['provided_by_license', 'authors', 'langs', 'all_models'],
+      // fmt parameters - allowed values
+      ['Count', 'Authors'], null, "Authors csv", "authors.csv"
+    );
+    this.document.location.href = this.appSettings.adminApiBaseUrl + '/' + url;
+    //this.goto(this.appSettings.adminApiBaseUrl +'/'+ url);
+  }
+
+  csvLang() {
+    let url = this.adminApi.statisticsFacetsCSVURL("langs",
+      this.dateFrom != null ? this.dateFrom.toISOString() : null,
+      this.dateTo != null ? this.dateTo.toISOString() : null,
+      this.identifier, this.filters, ['provided_by_license', 'authors', 'langs', 'all_models'],
+      ['Count', 'Lang'], null, "Lang csv", "langs.csv"
+    );
+    this.document.location.href = this.appSettings.adminApiBaseUrl + '/' + url;
   }
 
 
   csvLicenses() {
-    let url = this.adminApi.statisticsFacetsCSVURL( "provided_by_license",
+    let url = this.adminApi.statisticsFacetsCSVURL("provided_by_license",
       this.dateFrom != null ? this.dateFrom.toISOString() : null,
       this.dateTo != null ? this.dateTo.toISOString() : null,
       this.identifier, this.filters, ['provided_by_license', 'authors', 'langs', 'all_models'],
       // fmt parameters
-      ['Count','License'], null,"Licenses csv","licenses.csv"
+      ['Count', 'License'], null, "Licenses csv", "licenses.csv"
     );
-      this.document.location.href = this.appSettings.adminApiBaseUrl +'/'+ url;
+    this.document.location.href = this.appSettings.adminApiBaseUrl + '/' + url;
   }
-  
+
 
 
   anualYearOptions(): number[] {
@@ -930,10 +955,10 @@ export class StatisticsComponent implements OnInit {
     return lastThreeYears;
   }
 
-  csvAnual(year:string) {
+  csvAnual(year: string) {
     //# Roční výkaz, 2019, akce: ALL, viditelnosti: ALL, unikátní IP adresy: false.
-    let url = this.adminApi.statisticsAnulalCSVURL( year, [], `Roční výkaz, ${year}`,`anual-${year}.csv`);
-    this.document.location.href = this.appSettings.adminApiBaseUrl +'/'+ url;
+    let url = this.adminApi.statisticsAnulalCSVURL(year, [], `Roční výkaz, ${year}`, `anual-${year}.csv`);
+    this.document.location.href = this.appSettings.adminApiBaseUrl + '/' + url;
   }
 
 
@@ -944,7 +969,7 @@ export class StatisticsComponent implements OnInit {
     this.router.navigate(['/statistics/', view]);
   }
 
-  getIndexTitle(doc:any) {
+  getIndexTitle(doc: any) {
     let model = doc['model'];
     if (this.topLevelModels.indexOf(model) >= 0) {
       return doc['root.title']
@@ -952,15 +977,15 @@ export class StatisticsComponent implements OnInit {
       if (doc['date.str'] && doc['title.search']) {
         let title = `${doc['root.title']} / ${doc['date.str']} - ${doc['title.search']}`
         return title;
-      } else if (doc['date.str']){
+      } else if (doc['date.str']) {
 
         let title = `${doc['root.title']} / ${doc['date.str']}`
         return title;
 
-      } else if (doc['part.number.str']){
+      } else if (doc['part.number.str']) {
         let title = `${doc['root.title']} / ${doc['part.number.str']}`
         return title;
-      } else if (doc['title.search']){
+      } else if (doc['title.search']) {
         let title = `${doc['root.title']} / ${doc['title.search']}`
         return title;
       } else {
@@ -993,7 +1018,7 @@ export class StatisticsComponent implements OnInit {
   }
 
 
- 
+
   searchItem(id: string) {
     this.identifier = id;
 
@@ -1015,14 +1040,14 @@ export class StatisticsComponent implements OnInit {
         //this.loadMods(docs[0]['pid']);
       }
       this.reinitGraphs();
-   
-        if (this.scrollelm) {
-          let native = this.scrollelm.nativeElement;
-          this.scrollelm.nativeElement.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start' // 'start' posune na začátek elementu, 'center' nebo 'end' jsou také možnosti
-          });
-        }
+
+      if (this.scrollelm) {
+        let native = this.scrollelm.nativeElement;
+        this.scrollelm.nativeElement.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start' // 'start' posune na začátek elementu, 'center' nebo 'end' jsou také možnosti
+        });
+      }
     });
   }
 
@@ -1041,136 +1066,136 @@ export class StatisticsComponent implements OnInit {
 
 
   /** Mods author  */
-  getModsAuthor(pid:string) {
+  getModsAuthor(pid: string) {
     return this.descriptions[pid]['author'];
   }
 
-  isModsAuthor(pid:string) {
+  isModsAuthor(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['author'];
   }
 
   /** Publisher */
-  getModsPublisher(pid:string) {
+  getModsPublisher(pid: string) {
     return this.descriptions[pid]['origininfo_publisher'];
   }
 
-  isModsPublisher(pid:string) {
+  isModsPublisher(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['origininfo_publisher'];
   }
 
   /** Mods keywords */
-  getModsKeywords(pid:string) {
+  getModsKeywords(pid: string) {
     return this.descriptions[pid]['keywords'];
   }
 
-  isModsKeywords(pid:string) {
+  isModsKeywords(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['keywords'] && this.descriptions[pid]['keywords'].length > 0
   }
 
   /** Mods langs */
-  getModsLangs(pid:string) {
+  getModsLangs(pid: string) {
     return this.descriptions[pid]['langs'];
   }
 
-  isModsLangs(pid:string) {
+  isModsLangs(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['langs'] && this.descriptions[pid]['langs'].length > 0;
   }
 
 
   /** Mods location  */
-  getModsLocation(pid:string) {
-    let location =  this.descriptions[pid]['location'];
+  getModsLocation(pid: string) {
+    let location = this.descriptions[pid]['location'];
     return location;
   }
 
-  isModsLocation(pid:string) {
-    return this.descriptions[pid] && this.descriptions[pid]['location'] && this.descriptions[pid]['location'].length>0
+  isModsLocation(pid: string) {
+    return this.descriptions[pid] && this.descriptions[pid]['location'] && this.descriptions[pid]['location'].length > 0
   }
 
   /** Mods physical location */
-  getModsPhysicalLocation(pid:string) {
+  getModsPhysicalLocation(pid: string) {
     let desc = this.descriptions[pid]['physicalDescription']
     return desc;
   }
 
-  isModsPhysicalLocation(pid:string) {
+  isModsPhysicalLocation(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['physicalDescription']
   }
 
-  getModsAbstract(pid:string) {
+  getModsAbstract(pid: string) {
     return this.descriptions[pid]['abstract'];
   }
 
-  isModsAbstract(pid:string) {
+  isModsAbstract(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['abstract']
   }
 
-  getModsNote(pid:string) {
-    return this.descriptions[pid]['note']    
+  getModsNote(pid: string) {
+    return this.descriptions[pid]['note']
   }
 
-  isModsNote(pid:string) {
-    return this.descriptions[pid] && this.descriptions[pid]['note']    
+  isModsNote(pid: string) {
+    return this.descriptions[pid] && this.descriptions[pid]['note']
   }
 
-  getModsISBN(pid:string) {
+  getModsISBN(pid: string) {
     return this.descriptions[pid]['isbn']
   }
 
-  isModsISBN(pid:string) {
+  isModsISBN(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['isbn']
   }
 
-  getModsISSN(pid:string) {
+  getModsISSN(pid: string) {
     return this.descriptions[pid]['issn']
   }
 
-  isModsISSN(pid:string) {
+  isModsISSN(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['issn']
   }
 
-  getModsBarCode(pid:string) {
+  getModsBarCode(pid: string) {
     return this.descriptions[pid]['barcode']
   }
 
-  isModsBarCode(pid:string) {
+  isModsBarCode(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['barcode'];
   }
 
 
 
   /** Mods - volume date */
-  getModsvolumeDate(pid:string) {
+  getModsvolumeDate(pid: string) {
     return this.descriptions[pid]['origininfo_dateissued'];
   }
 
-  isModsVolumeDate(pid:string) {
+  isModsVolumeDate(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['origininfo_dateissued'];
   }
 
 
   /** Mods - volume number */
-  getModsVolumeNumber(pid:string) {
-   return this.descriptions[pid]['title_partNumber'];
+  getModsVolumeNumber(pid: string) {
+    return this.descriptions[pid]['title_partNumber'];
   }
 
-  isModsVolumeNumber(pid:string) {
-   return this.descriptions[pid] && this.descriptions[pid]['title_partNumber'];
+  isModsVolumeNumber(pid: string) {
+    return this.descriptions[pid] && this.descriptions[pid]['title_partNumber'];
   }
 
-  getModsTitle(pid:string) {
+  getModsTitle(pid: string) {
     return this.descriptions[pid]['title'];
   }
 
-  isModsTitle(pid:string) {
+  isModsTitle(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['title'];
   }
 
-  getModsSubTitle(pid:string) {
+  getModsSubTitle(pid: string) {
     return this.descriptions[pid]['subTitle'];
   }
 
-  isModsSubTitle(pid:string) {
+  isModsSubTitle(pid: string) {
     return this.descriptions[pid] && this.descriptions[pid]['subTitle'];
   }
 
@@ -1188,7 +1213,7 @@ export class StatisticsComponent implements OnInit {
         let titleInfo = this.elms(mods, 'titleInfo', null, null);
         if (titleInfo) {
 
-            let titlePartNumber = titleInfo.map((element: any) => {
+          let titlePartNumber = titleInfo.map((element: any) => {
             let partNumber = this.elms(element, 'partNumber', null, null);
             let f = this.texts(partNumber);
             return f ? f : '';
