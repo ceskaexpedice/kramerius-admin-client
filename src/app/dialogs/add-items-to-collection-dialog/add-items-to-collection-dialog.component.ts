@@ -19,6 +19,7 @@ import { catchError, of } from 'rxjs';
 import { ClientApiService } from 'src/app/services/client-api.service';
 import { CdkApiService } from 'src/app/services/cdk-api.service';
 import { AppSettings } from 'src/app/services/app-settings';
+import { UIService } from 'src/app/services/ui.service';
 
 interface ResolvedPid {
   inputPid: string;
@@ -66,6 +67,7 @@ export class AddItemsToCollectionDialogComponent implements OnInit {
   private authService: AuthService,
   private clientApi: ClientApiService,
   private cdkApi: CdkApiService,
+  private ui: UIService,
   public appSettings: AppSettings
   ) {
     if (collection) {
@@ -123,7 +125,7 @@ export class AddItemsToCollectionDialogComponent implements OnInit {
       if (this.appSettings.cdkMode) {
         this.resolvePidAndAdd(pid);
       } else {
-        this.addPid(pid, pid);
+        this.checkAndAddPid(pid, pid);
       }
     });
     this.progressBarMode = 'determinate';
@@ -161,6 +163,19 @@ export class AddItemsToCollectionDialogComponent implements OnInit {
 
   genericErrorsKeys() {
     return Object.keys(this.genericErrors);
+  }
+
+  private checkAndAddPid(inputPid: string, targetPid: string) {
+
+    this.clientApi.getObjectByPidFromIndex(targetPid).subscribe(doc => {
+      if (doc) {
+        this.addPid(inputPid, targetPid);
+      } else {
+        this.items_counter_failed++;
+        this.genericErrors[inputPid] = this.ui.getTranslation('alert.object.uuidValidation404');
+        this.finishIfDone();
+      }
+    });
   }
 
   private addPid(inputPid: string, targetPid: string) {

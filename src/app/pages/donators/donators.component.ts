@@ -25,7 +25,7 @@ import { SelectionModel } from '@angular/cdk/collections';
     imports: [CommonModule, RouterModule, TranslateModule, FormsModule,
         MatCardModule, MatButtonModule, MatIconModule, MatDatepickerModule, MatProgressBarModule,
         MatTooltipModule, MatTabsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTableModule,
-        MatCheckboxModule, MatPaginatorModule, DurationPipe, MatDividerModule],
+        MatCheckboxModule, MatPaginatorModule, MatDividerModule],
   templateUrl: './donators.component.html',
   styleUrl: './donators.component.scss',
 })
