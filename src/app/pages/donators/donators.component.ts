@@ -17,13 +17,14 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterModule } from '@angular/router';
 import { TranslateModule } from '@ngx-translate/core';
 import { SelectionModel } from '@angular/cdk/collections';
+import { MatDividerModule } from '@angular/material/divider';
 
 @Component({
   selector: 'app-donators',
     imports: [CommonModule, RouterModule, TranslateModule, FormsModule,
         MatCardModule, MatButtonModule, MatIconModule, MatDatepickerModule, MatProgressBarModule,
         MatTooltipModule, MatTabsModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatTableModule,
-        MatCheckboxModule, MatPaginatorModule],
+        MatCheckboxModule, MatPaginatorModule, MatDividerModule],
   templateUrl: './donators.component.html',
   styleUrl: './donators.component.scss',
 })
