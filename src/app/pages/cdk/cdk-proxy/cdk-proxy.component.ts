@@ -20,9 +20,10 @@ import { SimpleDialogData } from 'src/app/dialogs/simple-dialog/simple-dialog';
 import { UIService } from 'src/app/services/ui.service';
 import { ShowIndexHealthDialogComponent } from 'src/app/dialogs/show-index-health-dialog/show-index-health-dialog.component';
 import { CompareCdkLibraryDialogComponent } from 'src/app/dialogs/compare-cdk-library-dialog/compare-cdk-library-dialog.component';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 
 @Component({
-    imports: [RouterModule, TranslateModule, FormsModule, MatIconModule, MatButtonModule, MatTooltipModule, MatTableModule, MatDividerModule, MatSelectModule, MatProgressBarModule],
+    imports: [RouterModule, TranslateModule, FormsModule, MatIconModule, MatButtonModule, MatTooltipModule, MatTableModule, MatDividerModule, MatSelectModule, MatProgressBarModule, MatSlideToggleModule],
     selector: 'app-cdk-proxy',
     templateUrl: './cdk-proxy.component.html',
     styleUrls: ['./cdk-proxy.component.scss']
@@ -274,7 +275,8 @@ export class CdkProxyComponent implements OnInit {
   cdkMock:any ={"svkhk":{"status":true},"kkp":{"status":true},"svkul":{"status":true},"knav":{"status":true},"uzei":{"status":true},"inovatika":{"status":true},"mzk":{"status":true}};
 
 
-  displayedColumns: string[] = ['logo','code', 'name'/*, 'state'*/,  'stateDuration', 'showMapping','showSEChannel', 'showIndexHealth', 'actions'];
+  displayedColumns: string[] = ['logo','code', 'name', 'stateDuration', 'showMapping','showSEChannel', 'showIndexHealth', 'status', 'actions'];
+  statusUpdating = new Set<string>();
 
   dataSource:Library[];
   register:Map<String, any> = new Map();
@@ -306,43 +308,13 @@ export class CdkProxyComponent implements OnInit {
     this.loading = true;
     this.cdkApi.connected().subscribe(resp=> {
       this.dataSource = resp;
-
-      let full_array:string[] = [];
-      this.dataSource.forEach(lb=> { full_array.push(lb.code); });
-      let processing_array:string[]=[];
-
-      //this.loading = false;
-      this.dataSource.forEach(lb=> {
-        if (lb.status) {
-          this.cdkApi.channel(lb.code).subscribe(resp=> {
-
-            processing_array.push(lb.code);
-            const areEqual = JSON.stringify([...full_array].sort()) === JSON.stringify([...processing_array].sort());
-            if (areEqual) {
-              console.log(this.problems);
-              this.loading = false;
-            }
-
-            console.log("\t channel for "+lb.code)
-
-            if(resp.channel.solr && resp.channel.user) {
-              this.problems.set(lb.code,false);
-              /*
-              let resp = this.register.get(lb.code);
-              if (resp) {
-              } else {
-              }*/
-
-            } else {
-              this.problems.set(lb.code,true);
-              /*  
-              let resp = this.register.get(lb.code);
-              if (resp) {
-              }*/
-            }
-          });
-        }
-    });
+      const enabledLibraries = this.dataSource.filter(lib => lib.status);
+      if (enabledLibraries.length === 0) this.loading = false;
+      let completedChecks = 0;
+      enabledLibraries.forEach(lib => this.checkLibraryChannel(lib, () => {
+        completedChecks++;
+        if (completedChecks === enabledLibraries.length) this.loading = false;
+      }));
 
       this.cdkApi.registrinfo().subscribe(resp=> {
         let codes = this.dataSource.map(l=> l.code);
@@ -380,6 +352,47 @@ export class CdkProxyComponent implements OnInit {
 
   isLoading() {
     return this.loading;
+  }
+
+  setLibraryStatus(lib: Library, status: boolean) {
+    if (this.statusUpdating.has(lib.code) || lib.status === status) return;
+    const previousStatus = lib.status;
+    this.statusUpdating.add(lib.code);
+    this.cdkApi.setStatus(lib.code, status).subscribe({
+      next: updated => {
+        lib.status = updated.status;
+        this.statusUpdating.delete(lib.code);
+        if (updated.status) {
+          this.checkLibraryChannel(lib);
+        } else {
+          this.problems.delete(lib.code);
+        }
+      },
+      error: () => {
+        lib.status = previousStatus;
+        this.statusUpdating.delete(lib.code);
+        this.ui.showErrorSnackBar('snackbar.error.scheduleCDKHarvest');
+      }
+    });
+  }
+
+  private checkLibraryChannel(lib: Library, onComplete?: () => void) {
+    if (!lib.status) {
+      onComplete?.();
+      return;
+    }
+
+    this.cdkApi.channel(lib.code).subscribe({
+      next: response => this.problems.set(
+        lib.code,
+        !(response.channel.solr && response.channel.user)
+      ),
+      error: () => {
+        this.problems.set(lib.code, true);
+        onComplete?.();
+      },
+      complete: () => onComplete?.()
+    });
   }
 
   logo(code: string) {
