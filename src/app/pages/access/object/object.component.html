@@ -238,7 +238,7 @@
           </mat-expansion-panel>
         </mat-accordion>
         }
-        @if (view == 'editing' && (proarcServers?.length > 0) || (altoeditorServers?.length > 0 )) {
+        @if (view == 'editing') {
         <mat-accordion class="app-view-default" multi>
 
 @if (view == 'editing'){
@@ -273,6 +273,7 @@
           </mat-expansion-panel>
 }
 
+          @if (proarcServers?.length > 0) {
           <mat-expansion-panel>
             <mat-expansion-panel-header>
               <mat-panel-title>{{ 'desc.editingAnObjectInTheApplication' | translate : {app: 'ProArc'}
@@ -294,6 +295,8 @@
                 [disabled]="!selectedProarcServer.domain">{{ 'button.editObject' | translate }}</button>
             </mat-action-row>
           </mat-expansion-panel>
+          }
+          @if (altoeditorServers?.length > 0) {
           <mat-expansion-panel>
             <mat-expansion-panel-header>
               <mat-panel-title>{{ 'desc.editingAnObjectInTheApplication' | translate : {app: 'AltoEditor'}
@@ -313,6 +316,16 @@
               <button matButton="filled" color="primary"
                 (click)="openObjectInAltoeditor(selectedAltoeditorServer.domain, selectedAltoeditorServer.krameriusInstance)"
                 [disabled]="!selectedAltoeditorServer.domain">{{ 'button.editObject' | translate }}</button>
+            </mat-action-row>
+          </mat-expansion-panel>
+          }
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>Export FOXML</mat-panel-title>
+            </mat-expansion-panel-header>
+            <p>Naplánuje export objektu {{ pid }} do FOXML.</p>
+            <mat-action-row>
+              <button matButton="filled" color="primary" (click)="exportFoxml()">Exportovat FOXML</button>
             </mat-action-row>
           </mat-expansion-panel>
         </mat-accordion>

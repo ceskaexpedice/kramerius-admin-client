@@ -46,6 +46,8 @@ import {MatInputModule} from '@angular/material/input';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { FixLogsDialogComponent } from 'src/app/dialogs/fix-logs-dialog/fix-logs-dialog.component';
 import { MatSelectModule } from '@angular/material/select';
+import { ScheduleExportFoxmlDialogComponent } from 'src/app/dialogs/schedule-export-foxml-dialog/schedule-export-foxml-dialog.component';
+import { PublishedFoxmlExportsDialogComponent } from 'src/app/dialogs/published-foxml-exports-dialog/published-foxml-exports-dialog.component';
 
 @Component({
     imports: [
@@ -300,6 +302,24 @@ export class RepositoryComponent implements OnInit {
         this.ui.showInfoSnackBar(`Proces Import FOXML byl naplánován`);
       }
     });
+  }
+
+  openScheduleExportFoxmlDialog() {
+    const dialogRef = this.dialog.open(ScheduleExportFoxmlDialogComponent, {
+      width: '600px',
+      panelClass: 'app-schedule-export-foxml-dialog'
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === 'error') {
+        this.ui.showErrorSnackBar('Naplánování exportu FOXML se nepodařilo.');
+      } else if (result === 'scheduled') {
+        this.ui.showInfoSnackBar('Export FOXML byl naplánován.');
+      }
+    });
+  }
+
+  openPublishedFoxmlExportsDialog() {
+    this.dialog.open(PublishedFoxmlExportsDialogComponent, { width: '800px' });
   }
 
   openChangePolicyDialog() {

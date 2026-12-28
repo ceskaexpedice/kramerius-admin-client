@@ -438,6 +438,10 @@ export class AdminApiService {
     )
   }
 
+  getPublishedFoxmlExports(generatedownloads = false): Observable<any> {
+    return this.get('/files/output-data-dir-for_export-foxml', { generatedownloads });
+  }
+
   getOutputNKPLogsDirFiles(): Observable<any> {
     return this.get(`/files/output-data-dir-for_nkplogs/`).pipe(
     )

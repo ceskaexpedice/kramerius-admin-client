@@ -6,6 +6,7 @@ import { ScheduleAddLicenseDialogComponent } from 'src/app/dialogs/schedule-add-
 import { ScheduleChangePolicyByPidDialogComponent } from 'src/app/dialogs/schedule-change-policy-by-pid-dialog/schedule-change-policy-by-pid-dialog.component';
 import { ScheduleIndexationByPidDialogComponent } from 'src/app/dialogs/schedule-indexation-by-pid-dialog/schedule-indexation-by-pid-dialog.component';
 import { ScheduleProcessingIndexRebuildForObjectDialogComponent } from 'src/app/dialogs/schedule-processing-index-rebuild-for-object-dialog/schedule-processing-index-rebuild-for-object-dialog.component';
+import { ScheduleExportFoxmlDialogComponent } from 'src/app/dialogs/schedule-export-foxml-dialog/schedule-export-foxml-dialog.component';
 import { ScheduleRemoveLicenseDialogComponent } from 'src/app/dialogs/schedule-remove-license-dialog/schedule-remove-license-dialog.component';
 import { SimpleDialogData } from 'src/app/dialogs/simple-dialog/simple-dialog';
 import { SimpleDialogComponent } from 'src/app/dialogs/simple-dialog/simple-dialog.component';
@@ -547,6 +548,21 @@ export class ObjectComponent implements OnInit {
         //nothing, dialog was closed
       } else {
         this.ui.showInfoSnackBar('snackbar.success.scheduleProcessingIndexRebuildForObject');
+      }
+    });
+  }
+
+  exportFoxml() {
+    const dialogRef = this.dialog.open(ScheduleExportFoxmlDialogComponent, {
+      data: { pid: this.pid },
+      width: '600px',
+      panelClass: 'app-schedule-export-foxml-dialog'
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if (result === 'error') {
+        this.ui.showErrorSnackBar('Export FOXML se nepodařilo naplánovat.');
+      } else if (result === 'scheduled') {
+        this.ui.showInfoSnackBar('Export FOXML byl naplánován.');
       }
     });
   }

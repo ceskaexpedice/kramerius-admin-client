@@ -1,0 +1,36 @@
+<h2 mat-dialog-title>Publikované FOXML exporty</h2>
+<mat-dialog-content>
+  @if (isLoading) {
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+  } @else if (loadError) {
+    <p>Nepodařilo se načíst seznam exportů nebo připravit stažení.</p>
+  } @else if (archives.length === 0) {
+    <p>Zatím nejsou publikované žádné FOXML exporty.</p>
+  } @else {
+    <table class="app-table" [cellPadding]="0" [cellSpacing]="0">
+      <thead>
+        <tr>
+          <th>Soubor</th>
+          <th>Vytvořeno</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (archive of archives; track archive.name) {
+          <tr>
+            <td>{{ archive.name }}</td>
+            <td>{{ modifiedAt(archive) }}</td>
+            <td class="app-col-action">
+              <button matButton type="button" (click)="download(archive)" [disabled]="downloadingName === archive.name">
+                <mat-icon>file_download</mat-icon> Stáhnout
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button matButton mat-dialog-close="cancel">Zavřít</button>
+</mat-dialog-actions>

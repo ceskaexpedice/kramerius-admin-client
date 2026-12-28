@@ -38,6 +38,15 @@
           <mat-accordion class="app-view-default" multi>
             <mat-expansion-panel expanded="true">
               <mat-expansion-panel-header>
+                <mat-panel-title>Export FOXML</mat-panel-title>
+              </mat-expansion-panel-header>
+              <div class="app-fxLayout app-row app-gap-2">
+                <button matButton="filled" (click)="openScheduleExportFoxmlDialog()" color="primary">Export FOXML</button>
+                <button matButton (click)="openPublishedFoxmlExportsDialog()" color="primary">Stáhnout publikované ZIPy</button>
+              </div>
+            </mat-expansion-panel>
+            <mat-expansion-panel expanded="true">
+              <mat-expansion-panel-header>
 
                 <mat-panel-title>{{'modal.scheduleIndexMigration.title' | translate }}</mat-panel-title>
               </mat-expansion-panel-header>
